@@ -1,6 +1,6 @@
-# listen()
+# 9.15. listen()
 
-告诉 socket 要监听（listen）请求的连接
+让 socket 监听进来的连接
 
 ## 函数原型
 
@@ -12,15 +12,15 @@ int listen(int s, int backlog);
 
 ## 说明
 
-你可以用你的 socket descriptor（利用 socket() system call 建立的），并将它提供给 listen() 用来听取请求的连接。各位，这就是 server 与 clients 的差异。
+你可以拿你的 socket 描述符（用 `socket()` 系统调用创建的），让它监听进来的连接。各位，这就是服务器与客户端的差别。
 
-参数 backlog 代表在 kernel 开始拒绝新连接以前，你可以有多少的连接在等待。所以当新的连接进入时，你应该尽快的用 accept() 来处理，让 backlog 不会满出来。试著将它设置成 10 之类，然后在高负载时，若你的 clients 开始出现“拒绝连接”时要试著将值提高。
+`backlog` 参数的意义可能会因你所用的系统而有所不同，不过大致上，它就是在内核开始拒绝新的连接之前，你可以有多少个等待中的连接。所以当新的连接进来时，你应该要快点 `accept()` 它们，这样 backlog 才不会满。试着将它设置为 10 左右，如果你的客户端在高负载下开始得到“Connection refused”（连接被拒绝），就将它调高一点。
 
-在调用 listen() 以前，你的 server 应该要先调用 bind()，将 socket 绑定到一个 port number，这个 port number 跟 server 的 IP address 是用来让 clients 连接的。
+在调用 `listen()` 之前，你的服务器应该先调用 `bind()`，将自己附加到特定的端口号。那个（在服务器的 IP 地址上的）端口号，就是客户端要连接的端口。
 
 ## 返回值
 
-成功时返回零，或者错误时返回 -1（并设置对应的 errno）。
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
 ## 示例
 
@@ -28,28 +28,29 @@ int listen(int s, int backlog);
 struct addrinfo hints, *res;
 int sockfd;
 
-// 首先，使用 getaddrinfo() 载入地址结构：
+// 首先，用 getaddrinfo() 填好地址结构体：
 
 memset(&hints, 0, sizeof hints);
-hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6，两者皆可
+hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6 都可以
 hints.ai_socktype = SOCK_STREAM;
-hints.ai_flags = AI_PASSIVE;     // 帮我填上我的 IP
+hints.ai_flags = AI_PASSIVE;     // 帮我填好我的 IP
 
 getaddrinfo(NULL, "3490", &hints, &res);
 
-// 建立 socket：
+// 创建一个 socket：
 
-sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+sockfd = socket(res->ai_family, res->ai_socktype,
+    res->ai_protocol);
 
-// 将它绑定到我们于 getaddrinfo() 中传递的 port：
+// 将它绑定到我们传给 getaddrinfo() 的端口：
 
 bind(sockfd, res->ai_addr, res->ai_addrlen);
 
-listen(sockfd, 10); // 将 s 设置为 server（监听的）的 socket
+listen(sockfd, 10); // 将 sockfd 设置为服务器的 socket
 
-// 接著这里会有个循环用来调用 accept() 接受连接
+// 然后在下面某处放一个 accept() 循环
 ```
 
 ## 参考
 
-accept(), bind(), socket()
+[`accept()`](accept.md)、[`bind()`](bind.md)、[`socket()`](socket.md)

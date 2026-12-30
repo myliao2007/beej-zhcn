@@ -1,40 +1,37 @@
 # 9.1. accept()
 
-接受从 listening socket 进来的连接\
-\
-**函数原型**\
+接受在监听的 socket 上进来的连接
 
+## 函数原型
 
 ```c
-#include <sys/types.h>l;
+#include <sys/types.h>
 #include <sys/socket.h>
 
 int accept(int s, struct sockaddr *addr, socklen_t *addrlen);
 ```
 
-\
-**说明**\
-一旦你完成取得 SOCK\_STREAM socket 并将 socket 设置好可以用来 **listen()** 进来的连接，接着你就能调用 **accept()** 让自己能取得一个新的 socket descriptor，作为后续与新连接 client 的通信。\
-\
-原本用来 listen 的 socket 仍然还是会留着，当有新连接进来时，一样是用 **accept()** call 来接受新的连接。\
-\
+## 说明
 
+当你费了一番功夫取得 `SOCK_STREAM` socket，并用 `listen()` 将它设置好以接受进来的连接之后，接着你就可以调用 `accept()`，真正取得一个新的 socket 描述符，用于后续与新连接的客户端通信。
 
-| s       | **listen()** 中的 socket descriptor。                                                           |
-| ------- | -------------------------------------------------------------------------------------------- |
-| addr    | 这里会填入连接到你这里的 client 地址。                                                                      |
-| addrlen | 这里会填入 addr 参数中返回的数据结构大小。如果你确定你知道一定会收到的是 struct sockaddr\_in，你可以放心忽略这个参数，因为这就是你原本传递的 addr 类型。 |
+你用来监听的旧 socket 仍然还在，当有更多连接进来时，会继续用于后续的 `accept()` 调用。
 
-\
-**accept()** 通常会 block（闭锁），而你可以使用 **select()** 事先取得 listen 中的 socket descriptor 状态，检查 socket 是否就绪可读（ready to read）。若为就绪可读，则表示有新的连接正在等待被 **accept()**！另一个方式是将 listen 中的 socket 使用 **fcntl()** 设置 O\_NONBLOCK flag，然后 listen 中的 socket descriptor 就不会造成 block，而是返回 -1，并将 errno 设置为 EWOULDBLOCK。\
-\
-由 **accept()** 返回的 socket descriptor 是如假包换的 socket descriptor，开启并与远程主机连接，如果你要结束与 client 的连接，必须用**close()** 关闭。\
-\
-**返回值**\
-**accept()** 返回新连接的 socket descriptor，错误时返回 -1，并将 errno 设置适当的值。\
-\
-**示例**\
+| 参数        | 说明                                                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `s`       | 正在 `listen()` 的 socket 描述符。                                                                                                 |
+| `addr`    | 这里会填入连接到你的那个站点的地址。                                                                                                          |
+| `addrlen` | 这里会填入 `addr` 参数中返回的结构体的 `sizeof()`。如果你假设取得的是 `struct sockaddr_in`，就可以放心地忽略它；而你知道一定是，因为那就是你传入 `addr` 的类型。 |
 
+`accept()` 通常会阻塞，而你可以使用 `select()` 事先查看监听的 socket 描述符，看它是否“就绪可读”。如果是，就表示有新的连接正等着被 `accept()`！耶！或者，你可以使用 `fcntl()` 在监听的 socket 上设置 `O_NONBLOCK` 标志，这样它就永远不会阻塞，而是选择返回 `-1`，并将 `errno` 设置为 `EWOULDBLOCK`。
+
+`accept()` 返回的 socket 描述符是如假包换的 socket 描述符，已经打开并连接到远程主机。当你用完之后，必须 `close()` 它。
+
+## 返回值
+
+`accept()` 会返回新连接的 socket 描述符，错误时则返回 `-1`，并适当地设置 `errno`。
+
+## 示例
 
 ```c
 struct sockaddr_storage their_addr;
@@ -42,28 +39,29 @@ socklen_t addr_size;
 struct addrinfo hints, *res;
 int sockfd, new_fd;
 
-// 首先：使用 getaddrinfo() 填好地址结构：
+// 首先，用 getaddrinfo() 填好地址结构体：
 
 memset(&hints, 0, sizeof hints);
-hints.ai_family = AF_UNSPEC; // 使用 IPv4 或 IPv6，都可以
+hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6 都可以
 hints.ai_socktype = SOCK_STREAM;
-hints.ai_flags = AI_PASSIVE; // 帮我填好我的 IP
+hints.ai_flags = AI_PASSIVE;     // 帮我填好我的 IP
 
 getaddrinfo(NULL, MYPORT, &hints, &res);
 
-// 建立一个 socket、bind 它，并对它进行 listen：
+// 创建 socket，绑定它，然后在上面监听：
 
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 bind(sockfd, res->ai_addr, res->ai_addrlen);
 listen(sockfd, BACKLOG);
 
-// 现在接受进入的连接：
+// 现在接受一个进来的连接：
 
 addr_size = sizeof their_addr;
 new_fd = accept(sockfd, (struct sockaddr *)&their_addr, &addr_size);
 
-// 准备与 socket descriptor new_fd 沟通！
+// 可以用 socket 描述符 new_fd 通信了！
 ```
 
-**参照**\
-**socket()**, **getaddrinfo()**, **listen()**, struct sockaddr\_in
+## 参考
+
+[`socket()`](socket.md)、[`getaddrinfo()`](getaddrinfo-_freeaddrinfo-_gaistrerror.md)、[`listen()`](listen.md)、[`struct sockaddr_in`](struct_sockaddr_and_pals.md)

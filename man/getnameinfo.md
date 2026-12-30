@@ -1,6 +1,6 @@
-# getnameinfo()
+# 9.8. getnameinfo()
 
-由 struct sockaddr 提供的信息查询主机名称（host name）及服务名称（service name）信息。
+查询给定的 `struct sockaddr` 的主机名与服务名信息
 
 ## 函数原型
 
@@ -15,35 +15,36 @@ int getnameinfo(const struct sockaddr *sa, socklen_t salen,
 
 ## 说明
 
-这个函数是 getaddrinfo() 的对比，将已填好的 struct sockaddr 代入这个函数，就可以查询 hostname 与 service。它取代了旧有的 gethostbyaddr() 与 getservbyport() 函数。
+这个函数与 `getaddrinfo()` 相反，也就是说，这个函数接受一个已经填好的 `struct sockaddr`，并对它进行主机名与服务名的查询。它取代了旧的 `gethostbyaddr()` 与 `getservbyport()` 函数。
 
-你必须将一个指向 struct sockaddr 的指针（实际上这个可能是你转型过的 struct sockaddr\_in 或 struct sockaddr\_in6 ）传递给 sa 参数，而这个 struct 的长度是 salen。
+你必须在 `sa` 参数中，传入一个指向 `struct sockaddr` 的指针（实际上大概是你强制转换过的 `struct sockaddr_in` 或 `struct sockaddr_in6`），并在 `salen` 中传入该 `struct` 的长度。
 
-结果会将查到的 host name 与 service name 写入 host 与 serv 参数所指的区域空间里，当然，你必须用 hostlen 与 servlen 来指定这些缓冲区的最大长度。
+结果的主机名与服务名，会写入 `host` 与 `serv` 参数所指向的区域。当然，你必须在 `hostlen` 与 `servlen` 中指定这些缓冲区的最大长度。
 
-最后，有几个你能传递的 flags（旗标），但是这里有两个好物。NI\_NOFQDN 会让 host 只包含 host name，而不是全部的 domain name（网域名称）；如果在 DNS 查询时无法找到 name 的时候，NI\_NAMEREQD 会让函数发生失败（如果你没有指定这个 flag，而又无法找到 name 时，那 getnameinfo() 就会改为将一个字符串版本的 IP address 放在 host 里面）。
+最后，有几个标志可以传入，不过这里有几个好用的。`NI_NOFQDN` 会让 `host` 只包含主机名，而不是整个域名。`NI_NAMEREQD` 会让函数在无法以 DNS 查询找到名称时失败（如果你没有指定这个标志，而名称又无法找到，`getnameinfo()` 就会改为在 `host` 中放入字符串形式的 IP 地址）。
 
-同样地，完整的内容请参考你电脑上的 man 使用手册。
+一如往常，完整的内容请查看你本地的 man 手册。
 
 ## 返回值
 
-成功时返回零，或错误时返回非零。若返回值是非零，则可以将返回值传递给 gai\_strerror()，以取得我们可读的字符串，细节请参考 getaddrinfo 。
+成功时返回零，错误时返回非零。如果返回值为非零，可以将它传给 `gai_strerror()`，取得人类可读的字符串。更多信息请见 `getaddrinfo`。
 
 ## 示例
 
 ```c
-struct sockaddr_in6 sa; // 如果你想，也可以是 IPv4 
+struct sockaddr_in6 sa; // 如果你想要，也可以是 IPv4
 char host[1024];
 char service[20];
 
-// 假设 sa 充满了主机与 port 相关的信息 ...
+// 假设 sa 已经填好了主机与端口的信息……
 
-getnameinfo(&sa, sizeof sa, host, sizeof host, service, sizeof service, 0);
+getnameinfo(&sa, sizeof sa, host, sizeof host, service,
+            sizeof service, 0);
 
-printf(" host: %s\n", host); // 例如: "www.example.com"
-printf("service: %s\n", service); // 例如: "http"
+printf("   host: %s\n", host);    // 例如 "www.example.com"
+printf("service: %s\n", service); // 例如 "http"
 ```
 
 ## 参考
 
-getaddrinfo(), gethostbyaddr()
+[`getaddrinfo()`](getaddrinfo-_freeaddrinfo-_gaistrerror.md)、[`gethostbyaddr()`](gethostbyname-_gethostbyaddr.md)

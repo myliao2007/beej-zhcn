@@ -1,6 +1,6 @@
-# shutdown()
+# 9.22. shutdown()
 
-停止对 socket 继续传送与接收
+停止在 socket 上进行后续的传送与接收
 
 ## 函数原型
 
@@ -12,31 +12,31 @@ int shutdown(int s, int how);
 
 ## 说明
 
-如果我不需要再对 socket 进行传送（send()），但是我仍然想要接收（recv()）socket 的数据，反之亦然，那我该怎么做呢？
+够了！我受够了！不允许再在这个 socket 上 `send()` 了，但是我还是想要在上面 `recv()` 数据！或者反过来！我该怎么做呢？
 
-当你使用 close() 关闭 socket descriptor 时，它会将 socket 的传送与接收两端都关闭，并且释放 socket descriptor。若你只想要关闭其中一端，你就可以使用 shutdown() call。
+当你 `close()` 一个 socket 描述符时，它会关闭 socket 读取与写入的两边，并释放该 socket 描述符。如果你只想要关闭其中一边，你可以使用这个 `shutdown()` 调用。
 
-在这些参数中，s 显然是你想要进行动作的 socket，而要进行什么样的动作，则要由 how 参数指定。要如何使用 SHUT\_RD 来关闭接收，SHUT\_WR 以关闭传送，或者 SHUT\_RDWR 将收送功能都关闭。
+至于参数，`s` 显然就是你想要对它执行这个动作的 socket，而要执行什么动作，可以用 `how` 参数来指定。`how` 可以是 `SHUT_RD`，以避免后续的 `recv()`；可以是 `SHUT_WR`，以禁止后续的 `send()`；或者是 `SHUT_RDWR`，两者都禁止。
 
-要注意 shutdown() 并没有释放 socket descriptor，所以即使 socket 已经整个 shutdown 了，最终仍然得通过 close() 关闭 socket。
+要注意的是，`shutdown()` 不会释放 socket 描述符，所以即使 socket 已经完全 shutdown 了，你最后还是必须 `close()` 它。
 
-这是蛮少用的 system call。
+这是一个很少使用的系统调用。
 
 ## 返回值
 
-成功时返回零，或者错误时返回 -1（并设置相对应的 errno）。
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
 ## 示例
 
 ```c
 int s = socket(PF_INET, SOCK_STREAM, 0);
 
-// ...在这里进行一些 send() 与工作...
+// ……在这里做一些 send() 之类的事情……
 
-// 而现在我们已经完成该做的事情，不再需要传送了：
+// 既然我们已经完成了，就不再允许任何 send()：
 shutdown(s, SHUT_WR);
 ```
 
 ## 参考
 
-close()
+[`close()`](close.md)

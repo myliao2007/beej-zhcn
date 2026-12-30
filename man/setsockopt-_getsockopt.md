@@ -1,6 +1,6 @@
-# setsockopt(), getsockopt()
+# 9.20. setsockopt(), getsockopt()
 
-为 socket 设置多个选项
+为 socket 设置各种选项
 
 ## 函数原型
 
@@ -16,25 +16,27 @@ int setsockopt(int s, int level, int optname, const void *optval,
 
 ## 说明
 
-这里会讲些基础的 Sockets 设置。
+Sockets 是相当容易配置的野兽。事实上，它们可以配置的东西实在太多，我甚至不打算在这里全部介绍。反正它大概也与系统有关。不过我会谈谈基础的部分。
 
-很明显的，这些函数是用来取得 socket 的信息或设置 socket。在 Linux 系统上，全部的 socket 信息都在 man 使用手册第 7 节（输入 "man 7 socket" 就可以查看这些信息）。
+很明显，这些函数会取得与设置 socket 上的某些选项。在 Linux 机器上，所有关于 socket 的信息都在第 7 节的 socket man 手册中。（输入“`man 7 socket`”就可以取得所有这些好东西。）
 
-至于参数，s 是想要设置的 socket， level 应该要设置为 SOL\_SOCKET，然后你可以将 optname 设置为你有兴趣的名称，再来，完整的参数请参考你的 man 使用手册，这边只会介绍比较好玩的那一部分：
+至于参数，`s` 是你要操作的 socket，level 应该设置为 `SOL_SOCKET`。然后你将 `optname` 设置为你感兴趣的名称。同样地，所有的选项请见你的 man 手册，不过这里有一些最好玩的：
 
-* SO\_BINDTODEVICE    将这个 socket bind 到类似 eth0 名称的 symbolic device，而不是用 bind() 将 socket bind  到一个 IP address，在 Unix 底下输入 ifconfig 可以查看网络装置名称。
-* SO\_REUSEADDR    除非已经有 listening socket 绑定到这个 port，不然可以允许其它的 sockets bind() 这个 port。这样可以让你在 server 当机之后，重新启动 server 时不会遇到 "Address already in use（地址已经在使用中）" 这个错误消息。
-*   SO\_BROADCAST    让 UDP datagram (SOCK\_DGRAM) sockets 可以传送或接收数据包到广播地址（broadcast address）！
+| `optname`         | 说明                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `SO_BINDTODEVICE` | 将这个 socket 绑定到像 `eth0` 这样的符号设备名称，而不是使用 `bind()` 将它绑定到 IP 地址。在 Unix 下输入 `ifconfig` 命令，可以看到设备名称。                        |
+| `SO_REUSEADDR`    | 允许其它 sockets `bind()` 到这个端口，除非已经有一个活动中的监听 socket 绑定到该端口。当你的服务器崩溃后，你试着重新启动它时，这可以让你避开那些“Address already in use”错误信息。 |
+| `SO_BROADCAST`    | 允许 UDP datagram（`SOCK_DGRAM`）sockets 传送与接收，发往或来自广播地址的数据包。对 TCP stream sockets 没有任何作用，*完全没有！！*哈哈哈！                    |
 
-    至于 optval 参数，通常是个指向一个 int 类型变量的指针，若是 booleans，零为 false（假），而非零为 true（真）。除非在你的系统不一样，不然这是不争的事实。如果没有参数要传递，可以将 optval 设置为 NULL。
+至于 `optval` 参数，它通常是一个指向 `int` 的指针，表示相关的值。对于布尔值，零是假，非零是真。这是绝对的事实，除非在你的系统上不一样。如果没有要传入的参数，`optval` 可以是 `NULL`。
 
-最后一个 optlen 参数是你用 getsockopt() 取得的，而你必须在 setsockopt() 时指定它，大小可能是 sizeof(int)。
+最后一个参数 `optlen` 应该设置为 `optval` 的长度，大概是 `sizeof(int)`，不过会依选项而有所不同。要注意的是，在 `getsockopt()` 的情况下，它是一个指向 `socklen_t` 的指针，指定了可以存入 `optval` 的对象的最大大小（以避免缓冲区溢出）。而 `getsockopt()` 会修改 `optlen` 的值，用来反映实际设置的字节数。
 
-警告：在一些系统上（特别是 Sun 与 Windows），所要设置的选项会是个字符，而不是 int，比如：是一个 '1' 的字符值，而不是 1 的整数值。还有，细节请参考你 man 使用手册，用 "man setsockopt" 以及 "man 7 socket"！
+**警告**：在某些系统上（特别是 Sun 与 Windows），该选项可以是 `char` 而不是 `int`，并且设置为，例如，字符值 `'1'`，而不是 `int` 值 `1`。同样地，更多信息请用“`man setsockopt`”与“`man 7 socket`”查看你自己的 man 手册！
 
 ## 返回值
 
-成功时返回零，或者错误时返回 -1（并设置相对应的 errno）。
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
 ## 示例
 
@@ -43,15 +45,15 @@ int optval;
 int optlen;
 char *optval2;
 
-// 表示对 socket 设置 SO_REUSEADDR(1) 是 true：
+// 将 socket 的 SO_REUSEADDR 设置为 true（1）：
 optval = 1;
 setsockopt(s1, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof optval);
 
-// 将 socket 绑定（bind）到一个装置名称（可能不是每个系统都有效果）：
-optval2 = "eth1"; // 4 bytes long, so 4, below:
+// 将 socket 绑定到设备名称（不一定能在所有系统上运作）：
+optval2 = "eth1"; // 长度为 4 字节，所以下面是 4：
 setsockopt(s2, SOL_SOCKET, SO_BINDTODEVICE, optval2, 4);
 
-// 检测是否有设置 SO_BROADCAST flag：
+// 看看 SO_BROADCAST 标志是否已设置：
 getsockopt(s3, SOL_SOCKET, SO_BROADCAST, &optval, &optlen);
 if (optval != 0) {
     print("SO_BROADCAST enabled on s3!\n");
@@ -60,4 +62,4 @@ if (optval != 0) {
 
 ## 参考
 
-fcntl()
+[`fcntl()`](fcntl.md)

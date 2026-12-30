@@ -1,14 +1,14 @@
-# select()
+# 9.19. select()
 
-检查 sockets descriptors 是否就绪可读或可写
+检查 socket 描述符是否就绪可读／可写
 
 ## 函数原型
 
 ```c
 #include <sys/select.h>
 
-int select(int n, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-           struct timeval *timeout);
+int select(int n, fd_set *readfds, fd_set *writefds,
+           fd_set *exceptfds, struct timeval *timeout);
 
 FD_SET(int fd, fd_set *set);
 FD_CLR(int fd, fd_set *set);
@@ -18,34 +18,28 @@ FD_ZERO(fd_set *set);
 
 ## 说明
 
-select() 函数让你可以同步检查多个 sockets，检查它们是否有数据需要接收，或者是否你可以送出数据而不会发生 blocking，或者是否有例外发生。
+`select()` 函数让你可以同时检查多个 sockets，看它们是否有数据等着被 `recv()`，或者你是否可以对它们 `send()` 数据而不会阻塞，或者是否有某些异常发生。
 
-你可以使用如上述的 FD\_SET() macros（宏）来调整 socket descriptors set。
+你使用上面像 `FD_SET()` 这样的宏，填入你的 socket 描述符集合。有了集合之后，你将它作为下列其中一个参数传入函数：如果你想要知道集合中的任何 socket 何时可以 `recv()` 数据，就用 `readfds`；如果想知道任何 socket 是否可以 `send()` 数据，就用 `writefds`；如果你需要知道任何 socket 何时发生异常（错误），就用 `exceptfds`。如果你对那些类型的事件不感兴趣，这些参数中的任何一个或全部都可以是 `NULL`。在 `select()` 返回之后，集合中的值会被更改，用来显示哪些就绪可读或可写，以及哪些有异常。
 
-如果你想要知道 set 上的哪些 sockets 有数据可以接收（就绪可读），则将这个 set 放在 readfds 参数；
+第一个参数 `n` 是编号最大的 socket 描述符（它们只是 `int`，还记得吗？）加一。
 
-如果你想要知道 set 上的哪些 sockets 有数据可以传送（就绪可写），则将这个 set 放在 writefds 参数；
+最后是末尾的 `struct timeval` `timeout`，它让你可以告诉 `select()` 要检查这些集合多久。它会在超时之后，或者在事件发生时返回，以先发生者为准。`struct timeval` 有两个字段：`tv_sec` 是秒数，再加上 `tv_usec`，也就是微秒数（一秒有 1,000,000 微秒）。
 
-若你想知道哪些 sockets 有例外（错误）发生，则可以将 set 摆在 exceptfds 参数。
+辅助的宏会做下列事情：
 
-没兴趣知道的事件可以将 select() 相对应的参数设置为 NULL。
+| 宏                                | 说明                          |
+| -------------------------------- | --------------------------- |
+| `FD_SET(int fd, fd_set *set);`   | 将 `fd` 加入 `set`。             |
+| `FD_CLR(int fd, fd_set *set);`   | 将 `fd` 从 `set` 中移除。          |
+| `FD_ISSET(int fd, fd_set *set);` | 如果 `fd` 在 `set` 中，就返回 true。 |
+| `FD_ZERO(fd_set *set);`          | 清除 `set` 中的所有项目。            |
 
-在 select() 返回之后，这些 sets 的值会改变，用以标示哪些 sockets 是就绪可读、可写，及有例外发生等事件。
-
-第一个参数 n 的值是最大的那个 socket descriptor 数值在加上 1。
-
-最后，struct timeval 可以设置 timeout 的时间，用来告诉 select() 要等待多久的时间。 select() 会在有任何事件发生或 timeout 之后返回。struct timeval 有两个字段：tv\_sec 设置秒（second）、tv\_usec 设置微秒（microsecond）（一秒钟有 1,000,000 微秒）。
-
-用到的 macros 功能如下：
-
-* FD\_SET(int fd, fd\_set \*set); 将 fd 新增至 set。
-* FD\_CLR(int fd, fd\_set \*set); 从 set 中移除 fd。
-* FD\_ISSET(int fd, fd\_set \*set); 若 fd 在 set 中则返回 true。
-* FD\_ZERO(fd\_set \*set); 将 set 清为零。
+给 Linux 用户的提醒：Linux 的 `select()` 可能会返回“就绪可读”，但其实并没有真的就绪可读，因而导致后续的 `read()` 调用阻塞。你可以在接收的 socket 上设置 `O_NONBLOCK` 标志，让它以 `EWOULDBLOCK` 报错，然后在发生这个错误时忽略它，来绕过这个 bug。关于将 socket 设置为非阻塞的更多信息，请见 [`fcntl()` 的 man 手册](fcntl.md)。
 
 ## 返回值
 
-成功时返回 set 中的 descriptors 数量，若发生 timeout 时返回 0，错误时返回 -1（并设置相对应的 errno），还有，sets 会被改过，用以表示哪几个 sockets 是已经就绪的。
+成功时返回集合中的描述符数量，如果超时则返回 `0`，错误时返回 `-1`（并设置相应的 `errno`）。此外，集合会被修改，用来显示哪些 sockets 已经就绪。
 
 ## 示例
 
@@ -55,24 +49,25 @@ fd_set readfds;
 struct timeval tv;
 char buf1[256], buf2[256];
 
-// 假装我们此时已经都连接到 server 了
+// 假设此时我们已经将两者都连接到服务器
 //s1 = socket(...);
 //s2 = socket(...);
 //connect(s1, ...)...
 //connect(s2, ...)...
 
-// 事先清除 set
+// 事先清空集合
 FD_ZERO(&readfds);
 
-// 将我们的 descriptors 新增到 set
+// 将我们的描述符加入集合
 FD_SET(s1, &readfds);
 FD_SET(s2, &readfds);
 
-// 因为 s2 是后来才取得的，所以它的数值会＂比较大＂，所以我们用它作为 select() 中的 n 参数
-
+// 因为 s2 是第二个取得的，所以它“比较大”，我们用它
+// 作为 select() 的 n 参数
 n = s2 + 1;
 
-// 在 timeout 以前会一直等待，看是否已经有数据可以接收的 socket（timeout 时间是 10.5 秒）
+// 一直等到任一个 socket 有数据可以 recv()
+// （10.5 秒超时）
 tv.tv_sec = 10;
 tv.tv_usec = 500000;
 rv = select(n, &readfds, NULL, NULL, &tv);
@@ -80,9 +75,9 @@ rv = select(n, &readfds, NULL, NULL, &tv);
 if (rv == -1) {
     perror("select"); // select() 发生错误
 } else if (rv == 0) {
-    printf("Timeout occurred!  No data after 10.5 seconds.\n");
+    printf("Timeout occurred! No data after 10.5 seconds.\n");
 } else {
-    // 至少一个 descriptor(s) 有数据
+    // 其中一个或两个描述符有数据
     if (FD_ISSET(s1, &readfds)) {
         recv(s1, buf1, sizeof buf1, 0);
     }
@@ -94,4 +89,4 @@ if (rv == -1) {
 
 ## 参考
 
-poll()
+[`poll()`](poll.md)
