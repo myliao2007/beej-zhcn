@@ -1,42 +1,38 @@
-# 3.2. Byte Order（字节的顺序）
+# 3.2. Byte Order（字节序）
 
-长久以来都有两种 byte orderings，不过后来才知道，根本差多了。
+奉王国之命！字节序应有两种，从此以后分别称为“逊色”与“华丽”！
 
-我开玩笑的，不过其中一个真的比另一个好 :-)
+我开玩笑的，不过其中一个真的比另一个好。`:-)`
 
-这真的不太好解释，所以我只会扯蛋：你的电脑可能背着你用相反的顺序来存储 bytes。
+这件事真的很难委婉地说，所以我就直说了：你的电脑可能一直背着你，用相反的顺序来存储字节。我知道！没有人想要当那个告诉你的人。
 
-我知道！没有人跟你说。
+事情是这样的，互联网世界的每个人大致上都同意，如果你想要表示一个两字节的十六进制数字，比如说 `b34f`，你会将它存储成两个连续的字节：先是 `b3`，接着是 `4f`。很合理，而且正如 [Wilford Brimley](https://en.wikipedia.org/wiki/Wilford_Brimley) 会告诉你的，这么做才是对的。这种把大端（big end）放在前面的存储方式，称为*大端序*（Big-Endian）。
 
-Byte Order 其实就是，在 Internet 世界中的每个人一般都已经同意的，如果你想要用两个 bytes 的十六进制数字来表示，比如说 b34f，你可以将它以 b34f 的顺序存储。很合理，而 Wilford Brimley \[14] 会跟你说，这么做是对的。这个数字是先存储比较大的那一边（big end），所以称为 Big-Endian。
+不幸的是，散布在世界各地的*少数*电脑，也就是任何使用 Intel 或 Intel 兼容处理器的电脑，会将字节反过来存储，所以 `b34f` 在内存中会存储成连续的字节 `4f`，接着是 `b3`。这种存储方式称为*小端序*（Little-Endian）。
 
-毫无疑问地，世界上的电脑那么多，像 Intel 或 Intel 兼容的中央处理器就是将 bytes 反过来存储，所以 b34f 存在内存中的顺序就是 4fb3，这样的存储方式称为 Little-Endian。
+不过，等等，我还没解释完术语！比较合理的*大端序*也称为*网络字节序*（Network Byte Order），因为这是我们搞网络的人喜欢的顺序。
 
-不过，等等。我还没解释名词！照理说，Big-Endian 又称为 Network Byte Order，因为这个顺序与我们网络类型的顺序一样。
+你的电脑会以*主机字节序*（Host Byte Order）存储数字。如果是 Intel 80x86，主机字节序就是小端序；若是 Motorola 68k，主机字节序就是大端序；若是 PowerPC，主机字节序就是…… 嗯，看情况！
 
-你的电脑会以 Host Byte Order 存储数字，如果是 Intel 80x86，Host Byte Order 是 Little-Endian；若是 Motorola 68k，则 Host Byte Order 是 Big-Endian；若是 PowerPC，Host Byte Order 就是 … 恩，这要看你的 PowerPC 而定。
+很多时候，当你在打造数据包或填写数据结构时，你需要确认你的两字节与四字节数字都是网络字节序。可是如果你不知道本机的主机字节序，那该怎么做呢？
 
-大多数当你在打造数据包或填写数据结构时，你需要确认你的两个数字跟四个数字都是 Network Byte Order。只是如果你不知道本地的 Host Byte Order，那该怎么做呢？
+好消息！你只需要假设主机字节序不正确，然后每次都通过一个函数将值设置为网络字节序。如果有必要，该函数会施展魔法进行转换，这样你的代码就可以移植到不同字节序的机器上。
 
-好消息是你只需要假设 Host Byte Order 不正确，然后每次都通过一个函数将值设置为 Network Byte Order。如果有必要，该函数会进行魔法的转换，而这个方式可以让你的代码能方便的移植到不同 endian 的机器上。
+好的，你可以转换两种类型的数字：`short`（两个字节）与 `long`（四个字节）。这些函数也适用于 `unsigned` 的变体。比如说，你想要将 `short` 从主机字节序转换为网络字节序。用“h”代表“host”（主机），后面接“to”，再用“n”代表“network”（网络），用“s”代表“short”：h-to-n-s，也就是 `htons()`（读做：“Host to Network Short”）。
 
-你可以转换两种类型的数值：short（两个 bytes）与 long（四个 bytes）。这些函数也可以用在 unsigned 变量。比如说，你想要将 short 从 Host Byte Order 转换为 Network Byte Order，用“h”代表“host”，用“n”代表“network”，而“s”代表“short”，所以是：h-to-n-s，或者htons()（读做：“Host to Network Short”）。
+这真是太简单了……
 
-这真是太简单了…
+你可以用任何你想要的方式来组合“n”、“h”、“s”与“l”，不过太蠢的组合不算。比如：并*没有* `stolh()`（“Short to Long Host”）这样的函数，至少在这里没有。不过有这些：
 
-你可以用任何你想要的方式来组合“n”、“h”、“s”与“l”，不过别用太蠢的组合，比如：没有这样的函数 stolh()（“Short to Long Host”），没有这种东西，不过有：
+| 函数        | 说明                                          |
+| --------- | ------------------------------------------- |
+| `htons()` | `h`ost `to` `n`etwork `s`hort（主机到网络，short） |
+| `htonl()` | `h`ost `to` `n`etwork `l`ong（主机到网络，long）   |
+| `ntohs()` | `n`etwork `to` `h`ost `s`hort（网络到主机，short） |
+| `ntohl()` | `n`etwork `to` `h`ost `l`ong（网络到主机，long）   |
 
-```c
-htons() host to network short
-htonl() host to network long
-ntohs() network to host short
-ntohl() network to host long
-```
+基本上，你需要在数字送上网络之前将它们转换为网络字节序，并在从网络收到之后将它们转换为主机字节序。
 
-基本上，你需要在送出以前将数值转换为 Network Byte Order，并在收到之后将数值转回 Host Byte Order。
+Socket API 中没有标准的 64 位版本，不过我在 [`htons()` 的参考页](../man/htons-_htonl-_ntohs-_ntohl.md)中谈到了其它选择。如果你想要处理浮点数，可以参考后面的 [Serialization（序列化）](../advanced_tech/serializationff1a_ru_he_feng_zhuang_zi_liao.md)一节。
 
-抱歉，我不知道 64-bit 的改变，如果你想要做浮点数的话，可以参考第 7-4 节。
-
-\[14] http://en.wikipedia.org/wiki/Wilford\_Brimley
-
-如果我没特别强调的话，本文中的数值默认值是 Host Byte Order。
+如果我没特别说明，本文中的数字都假设是主机字节序。

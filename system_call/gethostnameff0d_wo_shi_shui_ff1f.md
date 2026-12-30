@@ -1,17 +1,15 @@
 # 5.11. gethostname()——我是谁？
 
-比 getpeername() 更简单的函数是 gethostname()，它会返回你运行程序的电脑名，这个名称之后可以用在 gethostbyname()，用来定义你本地电脑的 IP address。\
-\
-有什么更有趣的吗？\
-\
-我可以想到一些事情，不过这不适合 socket 编程，总之，下面是一段示例：\
+比 `getpeername()` 更简单的函数是 `gethostname()`。它会返回运行你程序的电脑名称。之后可以将这个名称用在前面的 `getaddrinfo()`，来确定你本地机器的 IP 地址。
 
+还有什么比这更有趣的？我可以想到一些事情，不过它们跟 socket 编程无关。总之，函数原型如下：
 
 ```c
 #include <unistd.h>
+
 int gethostname(char *hostname, size_t size);
 ```
 
-参数很简单：_hostname_ 是指向字符数组（array of chars）的指针，它会存储函数返回的主机名（hostname），而 _size_ 是以 byte 为单位的主机名长度。\
-\
-函数在运行成功时返回 0，在错误时返回 -1，并一样设置 errno。
+参数很简单：`hostname` 是一个指向字符数组的指针，函数返回时它会存放主机名，而 `size` 是 `hostname` 数组以字节为单位的长度。
+
+函数在成功时返回 `0`，在错误时返回 `-1`，并一样设置 `errno`。
