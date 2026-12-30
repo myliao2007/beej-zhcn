@@ -1,50 +1,50 @@
-# perror(), strerror()
+# 9.16. perror(), strerror()
 
-輸出易讀的錯誤訊息字串
+将错误打印为人类可读的字符串
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <stdio.h>
-#include <string.h>   // strerror() 需要
+#include <string.h>   // 供 strerror() 使用
 
 void perror(const char *s);
 char *strerror(int errnum);
 ```
 
-## 說明
+## 说明
 
-因為大多的函式錯誤都是傳回 -1，並設定 errno 變數值為某個數，如果你還可以很簡單地印出適合你的格式，這樣就更完美了。
+因为有这么多函数在错误时返回 `-1`，并将变量 `errno` 的值设置为某个数字，如果你可以轻松地将它以看得懂的形式打印出来，那就太好了。
 
-感謝上天，perror() 可以。如果你想要在錯誤訊息前加上一些敘述，你可以將訊息透過 s 參數傳遞（或你可以將 s 參數設定為 NULL，這樣就不會印出額外的訊息）。
+谢天谢地，`perror()` 就是做这件事的。如果你想要在错误之前打印更多的说明，可以将 `s` 参数指向它（或者你可以让 `s` 为 `NULL`，这样就不会打印任何额外的东西）。
 
-簡單說，這個函式透過 errno 值，比如：ECONNRESET，然後印出比較有意義的訊息，像是 "Connection reset by peer"（對方重置連線）。
+简而言之，这个函数会取得 `errno` 的值，例如 `ECONNRESET`，然后将它们漂亮地打印出来，像是“Connection reset by peer.”。
 
-函式 strerror() 類似 perror()，不同之處是 strerror() 會依據所給的值，傳回一個指向錯誤訊息的指標（通常你會傳 errno 變數）。
+`strerror()` 函数与 `perror()` 非常类似，只是它会返回一个指针，指向给定值的错误信息字符串（你通常会传入变量 `errno`）。
 
-## 傳回值
+## 返回值
 
-strerror() 傳回指向錯誤訊息字串的指標。
+`strerror()` 会返回一个指向错误信息字符串的指针。
 
-## 範例
+## 示例
 
 ```c
 int s;
 
 s = socket(PF_INET, SOCK_STREAM, 0);
 
-if (s == -1) { // some error has occurred
-    // 印出 "socket error： " + 錯誤訊息：
+if (s == -1) { // 发生了某个错误
+    // 打印出 "socket error: " + 错误信息：
     perror("socket error");
 }
 
-// 類似的
+// 类似地：
 if (listen(s, 10) == -1) {
-    // 這會印出 "一個錯誤： " + errno 的錯誤訊息：
+    // 这会打印出 "an error: " + 来自 errno 的错误信息：
     printf("an error: %s\n", strerror(errno));
 }
 ```
 
-## 參考
+## 参考
 
-errno
+[`errno`](errno.md)

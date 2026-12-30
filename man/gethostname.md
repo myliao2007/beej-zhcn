@@ -1,27 +1,28 @@
-# gethostname()
+# 9.6. gethostname()
 
-傳回系統的主機名稱（host name）
+返回系统的名称
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/unistd.h>
+
 int gethostname(char *name, size_t len);
 ```
 
-## 說明
+## 说明
 
-你的系統有一個名字，大家都有的，這比較偏向系統層面，而不是我們正在談論的網路層面，只是它仍有其用途。
+你的系统有一个名称。它们都有。跟我们一直在谈的其它网络东西比起来，这个比较偏向 Unix，不过它还是有它的用途。
 
-例如：你可以取得你的主機名稱，接著呼叫 gethostbyname() 找出你電腦的 IP address。
+例如，你可以取得你的主机名，然后调用 `gethostbyname()` 来找出你的 IP 地址。
 
-name 參數應該指向一個存有主機名稱的緩衝區，而 len 是該緩衝區的大小，以 byte 為單位。gethostname() 不會覆寫緩衝區的結尾（可能會傳回錯誤，或者只是單純停止寫入），而且如果緩衝區有足夠的空間，它還會保留字串的 NUL-結尾。
+`name` 参数应该指向一个用来存放主机名的缓冲区，而 `len` 是该缓冲区以字节为单位的大小。`gethostname()` 不会写超过缓冲区的结尾（它可能会返回错误，或者只是停止写入），而且如果缓冲区中有空间，它会以 `NUL` 结束该字符串。
 
-## 傳回值
+## 返回值
 
-成功時傳回零，或者錯誤時傳回 -1（並設定相對應的 errno）。
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
-## 範例
+## 示例
 
 ```c
 char hostname[128];
@@ -30,6 +31,6 @@ gethostname(hostname, sizeof hostname);
 printf("My hostname: %s\n", hostname);
 ```
 
-## 參考
+## 参考
 
-gethostbyname()
+[`gethostbyname()`](gethostbyname-_gethostbyaddr.md)

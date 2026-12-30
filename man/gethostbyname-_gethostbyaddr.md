@@ -1,44 +1,53 @@
-# gethostbyname(), gethostbyaddr()
+# 9.7. gethostbyname(), gethostbyaddr()
 
-取得 hostname 的 IP address for a hostname，反之亦然
+取得主机名的 IP 地址，或者反过来
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/socket.h>
 #include <netdb.h>
 
-struct hostent *gethostbyname(const char *name); // 不建議使用！
+struct hostent *gethostbyname(const char *name); // 已弃用！
 struct hostent *gethostbyaddr(const char *addr, int len, int type);
 ```
 
-## 說明
+## 说明
 
-請注意：這兩個函式已經由 getaddrinfo() 與 getnameinfo() 取而代之！實際上，gethostbyname() 無法在 IPv6 中正常運作。
+*请注意：这两个函数已被 `getaddrinfo()` 与 `getnameinfo()` 取代！*特别是 `gethostbyname()` 无法很好地用于 IPv6。
 
-這些函式可以轉換 host names 與 IP addresses。例如：你可以用 gethostbyname() 取得 " 其 IP addresses，並儲存在 struct in\_addr。
+这些函数可以在主机名与 IP 地址之间来回对应。例如，如果你有“www.example.com”，你可以使用 `gethostbyname()` 取得它的 IP 地址，并将它存入 `struct in_addr`。
 
-反之，如果你有一個 struct in\_addr 或 struct in6\_addr，你可以用 gethostbyaddr() 取回 hostname。gethostbyaddr() 與 IPv6 相容，但是你應該使用新的 getnameinfo() 取代之。
+反过来，如果你有一个 `struct in_addr` 或 `struct in6_addr`，你可以使用 `gethostbyaddr()` 取回主机名。`gethostbyaddr()` *是*与 IPv6 兼容的，不过你应该改用更新更闪亮的 `getnameinfo()`。
 
-（如果你有一個字串是句點與數字組成的格式，你想要查詢它的 hostname，你在使用 getaddrinfo() 時最好要搭配 AI\_CANONNAME flag）。
+（如果你有一个包含点分数字格式 IP 地址的字符串，而你想要查询它的主机名，最好使用 `getaddrinfo()` 加上 `AI_CANONNAME` 标志。）
 
-gethostbyname() 接收一個類似 "www.yahoo.com" 的字串，然後傳回一個 struct hostent，裡面包含幾萬噸的資料，包括了 IP address（其它的資訊是官方的 host name、一連串的別名、位址型別、位址長度、以及位址清單。這是個通用的資料結構，在特定的用途上也很易於使用）。
+`gethostbyname()` 接受像“www.yahoo.com”这样的字符串，并返回一个 `struct hostent`，里面包含了大量的信息，包括 IP 地址。（其它信息包括正式的主机名、别名列表、地址类型、地址长度，以及地址列表。它是一个通用的结构体，一旦你了解之后，要用于我们特定的目的相当简单。）
 
-在 gethostbyaddr() 代入一個 struct in\_addr 或 struct in6\_addr，然後就會提供你一個相對應的 host name（如果有），因此，它是 gethostbyname() 的相反式。至於參數，addr 是一個 char\*，你實際上想要用一個指向 struct in\_addr 的指標傳遞；len 應是 sizeof(struct in\_addr)，而 type 應為 AF\_INET。所以這個 struct hostent 會帶回什麼呢？它有許多欄位，包含 host 的相關資訊。
+`gethostbyaddr()` 接受一个 `struct in_addr` 或 `struct in6_addr`，并帮你找出对应的主机名（如果有的话），所以它算是 `gethostbyname()` 的反向操作。至于参数，虽然 `addr` 是 `char*`，但你实际上要传入的是一个指向 `struct in_addr` 的指针。`len` 应该是 `sizeof(struct in_addr)`，而 `type` 应该是 `AF_INET`。
 
-char _h\_name 真正的 real canonical host name。 char **h\_aliases 一連串的別名，可以用陣列存取—最後一個元素（element）是 NULL。 int h\_addrtype address type 的答案，這個在我們的用途應該是 AF\_INET。 int length address 的長度（以 byte 為單位），這個在 IP (version 4) address 是 4。 char** h\_addr\_list 這個主機的 IP addresses 清單。雖然這是個 char\*\*，不過實際上是 struct in\_addr_s 所偽裝的陣列，最後一個元素是 NULL。 h\_addr 為 h\_addr\_list\[0] 所定義的通用別名，如果你只是想要任意一個舊有的 IP addres，就用這個欄位吧。（耶，它們可以大於一個）。
+那么，返回的这个 `struct hostent` 是什么呢？它有一些字段，包含了关于该主机的信息。
 
-## 傳回值
+| 字段                   | 说明                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `char *h_name`       | 真正的规范主机名。                                                                                                   |
+| `char **h_aliases`   | 可以用数组方式访问的别名列表，最后一个元素是 `NULL`                                                                               |
+| `int h_addrtype`     | 结果的地址类型，对我们的目的来说，它其实应该是 `AF_INET`。                                                                           |
+| `int length`         | 地址以字节为单位的长度，对于 IP（第 4 版）地址来说是 4。                                                                             |
+| `char **h_addr_list` | 这台主机的 IP 地址列表。虽然它是 `char**`，但其实是伪装过的 `struct in_addr*` 数组。最后一个数组元素是 `NULL`。 |
+| `h_addr`             | `h_addr_list[0]` 的一个常用别名。如果你只是想要这台主机的任何一个 IP 地址（没错，它们可以有不止一个），只要使用这个字段就好。                         |
 
-成功時傳回指向 struct hostent 結果的指標，錯誤時傳回 NULL。
+## 返回值
 
-跟你平常使用的錯誤報告工具不同，也不是一般的 perror()，這些函式在 h\_errno 變數中有同樣的結果，可以使用 herror() 或 hstrerror() 函式印出來，這些函式運作的方式類似你常用的典型 errnor、perror() 及 strerror() 函式。
+成功时返回一个指向结果 `struct hostent` 的指针，错误时返回 `NULL`。
 
-## 範例
+这些函数不使用一般的 `perror()` 以及你平常用来回报错误的那些东西，而是在变量 `h_errno` 中有对应的结果，可以使用 `herror()` 或 `hstrerror()` 函数打印出来。它们的运作方式就跟你熟悉的经典 `errno`、`perror()` 与 `strerror()` 函数一样。
+
+## 示例
 
 ```c
-// 不建議使用這個方式取得 host name
-// 建議使用 getaddrinfo()！
+// 这是取得主机名的已弃用方法
+// 请改用 getaddrinfo()！
 
 #include <stdio.h>
 #include <errno.h>
@@ -50,32 +59,36 @@ char _h\_name 真正的 real canonical host name。 char **h\_aliases 一連串�
 
 int main(int argc, char *argv[])
 {
-  int i;
-  struct hostent *he;
-  struct in_addr **addr_list;
+    int i;
+    struct hostent *he;
+    struct in_addr **addr_list;
 
-  if (argc != 2) {
-    fprintf(stderr,"usage: ghbn hostname\n");
-    return 1;
-  }
+    if (argc != 2) {
+        fprintf(stderr,"usage: ghbn hostname\n");
+        return 1;
+    }
 
-  if ((he = gethostbyname(argv[1])) == NULL) { // 取得 host 資訊
-    herror("gethostbyname");
-    return 2;
-  }
+    if ((he = gethostbyname(argv[1])) == NULL) {  // 取得主机信息：
+        herror("gethostbyname");
+        return 2;
+    }
 
-  // 印出關於這個 host 的資訊：
-  printf("Official name is: %s\n", he->h_name);
-  printf(" IP addresses: ");
-  addr_list = (struct in_addr **)he->h_addr_list;
-  for(i = 0; addr_list[i] != NULL; i++) {
-    printf("%s ", inet_ntoa(*addr_list[i]));
-  }
-  printf("\n");
+    // 打印关于这台主机的信息：
+    printf("Official name is: %s\n", he->h_name);
+    printf("    IP addresses: ");
+    addr_list = (struct in_addr **)he->h_addr_list;
+    for(i = 0; addr_list[i] != NULL; i++) {
+        printf("%s ", inet_ntoa(*addr_list[i]));
+    }
+    printf("\n");
 
-  return 0;
+    return 0;
 }
-// 這個方法已經被 getnameinfo() 取代了
+```
+
+```c
+// 这个方法已被取代
+// 请改用 getnameinfo()！
 
 struct hostent *he;
 struct in_addr ipv4addr;
@@ -90,6 +103,6 @@ he = gethostbyaddr(&ipv6addr, sizeof ipv6addr, AF_INET6);
 printf("Host name: %s\n", he->h_name);
 ```
 
-## 參考
+## 参考
 
-getaddrinfo(), getnameinfo(), gethostname(), errno, perror(), strerror(), struct in\_addr
+[`getaddrinfo()`](getaddrinfo-_freeaddrinfo-_gaistrerror.md)、[`getnameinfo()`](getnameinfo.md)、[`gethostname()`](gethostname.md)、[`errno`](errno.md)、[`perror()`](perror-_strerror.md)、[`strerror()`](perror-_strerror.md)、[`struct in_addr`](struct_sockaddr_and_pals.md)

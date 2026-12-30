@@ -1,8 +1,8 @@
-# close()
+# 9.4. close()
 
-關閉 socket descriptor
+关闭 socket 描述符
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <unistd.h>
@@ -10,32 +10,32 @@
 int close(int s);
 ```
 
-## 說明
+## 说明
 
-無論你設計了多棒的機制，在你用完 socket 且不想要 send() 或 recv() 時，也就是不會再對這個 socket 做任何事情時，你可以將它 close()，而它就會被釋放，而且永遠不會再用到。
+不管你策划了什么疯狂的计划，当你用完 socket，而且不想要再 `send()` 或 `recv()`，或者对该 socket 做*任何其它事情*时，你可以 `close()` 它，它就会被释放，永远不会再被使用。
 
-遠端可以用兩種方法判斷對方是否已經關閉 socket，一種是：如遠端呼叫的 recv() 傳回 0；另一種是：若遠端呼叫 send() 時收到一個 SIGPIPE 的訊號（signal），且 send() 傳回 -1 並將 errno 設定為 EPIPE。
+远程那边可以用两种方式之一得知这件事。第一种：如果远程那边调用 `recv()`，它会返回 `0`。第二种：如果远程那边调用 `send()`，它会收到 `SIGPIPE` 信号，而 `send()` 会返回 `-1`，并将 `errno` 设置为 `EPIPE`。
 
-Windows 系統的使用者：你要用的函式是 closesocket() 而不是 close()，如果你試著使用 close() 關閉 socket descriptor，那麼 Windows 系統有可能會震怒 ... 它如果敢生氣你就別再愛它了。
+**Windows 用户**：你需要使用的函数叫做 `closesocket()`，而不是 `close()`。如果你试着在 socket 描述符上使用 `close()`，Windows 有可能会生气…… 而你不会喜欢它生气的样子。
 
-## 傳回值
+## 返回值
 
-成功時傳回零，或者錯誤時傳回 -1（並設定相對應的 errno）。
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
-## 範例
+## 示例
 
 ```c
 s = socket(PF_INET, SOCK_DGRAM, 0);
 .
 .
 .
-// a whole lotta stuff...*BRRRONNNN!*
+// 做一大堆事情……*轰隆隆！*
 .
 .
 .
-close(s); // 沒有多少，真的。
+close(s);  // 其实没什么特别的。
 ```
 
-## 參考
+## 参考
 
-socket(), shutdown()
+[`socket()`](socket.md)、[`shutdown()`](shutdown.md)

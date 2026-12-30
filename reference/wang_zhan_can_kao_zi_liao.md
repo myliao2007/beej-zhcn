@@ -1,42 +1,17 @@
 # 10.2. 网站参考资料
 
-在网路上：
+在网络上：
 
-* BSD Sockets: A Quick And Dirty Primer \[54]［也是 Unix 系统编程资讯！］
-* The Unix Socket FAQ \[55]
-* Intro to TCP/IP \[56]
-* TCP/IP FAQ \[57]
-* The Winsock FAQ \[58]
+* [BSD Sockets: A Quick And Dirty Primer](https://cis.temple.edu/~giorgio/old/cis307s96/readings/docs/sockets.html)（也有 Unix 系统编程的信息！）
+* [The Unix Socket FAQ](https://developerweb.net/?f=70)
+* [TCP/IP FAQ](http://www.faqs.org/faqs/internet/tcp-ip/tcp-ip-faq/part1/)
+* [The Winsock FAQ](https://tangentsoft.net/wskfaq/)
 
-\
-\[54] http://www.frostbytes.com/\~jimf/papers/sockets/sockets.html&#x20;
+这里是一些相关的维基百科页面：
 
-\[55] http://www.developerweb.net/forum/forumdisplay.php?f=70&#x20;
-
-\[56] http://pclt.cis.yale.edu/pclt/COMM/TCPIP.HTM&#x20;
-
-\[57] http://www.faqs.org/faqs/internet/tcp-ip/tcp-ip-faq/part1/&#x20;
-
-\[58] http://tangentsoft.net/wskfaq/\
-\
-这里是相关的维基百科：
-
-* Berkeley Sockets \[59]
-* Internet Protocol (IP) \[60]
-* Transmission Control Protocol (TCP) \[61]
-* User Datagram Protocol (UDP) \[62]
-* Client-Server \[63]
-* Serialization \[64]［封装与解封装数据］
-
-\
-\[59] http://en.wikipedia.org/wiki/Berkeley\_sockets
-
-\[60] http://en.wikipedia.org/wiki/Internet\_Protocol&#x20;
-
-\[61] http://en.wikipedia.org/wiki/Transmission\_Control\_Protocol&#x20;
-
-\[62] http://en.wikipedia.org/wiki/User\_Datagram\_Protocol
-
-\[63] http://en.wikipedia.org/wiki/Client-server&#x20;
-
-\[64] http://en.wikipedia.org/wiki/Serialization
+* [Berkeley Sockets](https://en.wikipedia.org/wiki/Berkeley_sockets)
+* [Internet Protocol (IP)](https://en.wikipedia.org/wiki/Internet_Protocol)
+* [Transmission Control Protocol (TCP)](https://en.wikipedia.org/wiki/Transmission_Control_Protocol)
+* [User Datagram Protocol (UDP)](https://en.wikipedia.org/wiki/User_Datagram_Protocol)
+* [Client-Server](https://en.wikipedia.org/wiki/Client-server)
+* [Serialization](https://en.wikipedia.org/wiki/Serialization)（打包与解包数据）

@@ -1,53 +1,83 @@
 # 1.5. Windows 程序员要注意的事情
 
-本教程以前只讨论一点 Windows，纯粹是我很不喜欢。不过我应该要客观的说 Windows 其实提供很多基本安装，所以显然是个完备的操作系统。
+本教程以往写到这里时，我都会稍微数落一下 Windows，纯粹是因为我不太喜欢它。不过后来 Windows 和微软（这家公司）进步了很多。Windows 10 搭配 WSL（见下文）其实是个挺不错的操作系统，没有太多好抱怨的。
 
-人家说：小别胜新婚，这里我相信这句话是对的［或许是年纪的关系］。不过我只能说，我已经十几年没有用 Microsoft 的操作系统来做自己的工作了，这样我很开心！
+好吧，还是有一点。举例来说，我（在 2025 年）写这段话时，用的是一台 2015 年的笔记本电脑，它原本运行的是 Windows 10。后来它变得太慢，我就装了 Linux，从那时起一直用到现在。
 
-其实我可以安然地打安全牌告诉你：＂没问题阿，你尽量去用 Windows 吧！＂… 没错，其实我是咬着牙根说这些话的。
+可是现在我们有了 Windows 11，它需要的硬件显然比 Windows 10 更强。我不喜欢这样。操作系统应该尽可能不打扰人，也不该逼你花更多的钱。多出来的 CPU 性能应该留给应用程序，而不是操作系统！此外，微软知道你想要什么，而你想要的就是更多的广告！对吧？就放在你的操作系统里！你是不是一直觉得少了这个？现在 Windows 11 给你了。
 
-所以我还是在拉拢你来试试 Linux \[[1](http://www.google.com/url?q=http%3A%2F%2Fwww.linux.com%2F\&sa=D\&sntz=1\&usg=AOvVaw0SOaUEXpRgbhWDQVZcHPlz)]丶BSD \[[2](http://www.google.com/url?q=http%3A%2F%2Fwww.bsd.org%2F\&sa=D\&sntz=1\&usg=AOvVaw3DnteIy74oHj15pKbMpUfn)]，或一些 Unix 风格的系统。
+所以…… 我还是鼓励你试试 [Linux](https://www.linux.com/)、[BSD](https://bsd.org/)、[illumos](https://www.illumos.org/) 或其它任何一种 Unix，而不是 Windows。
 
-不过人们各有所好，而 Windows 的用戶也乐於知道这份教程的内容能用在 Windows，只是需要改变一点代码而已。
+咦，我怎么站到演讲台上了？
 
-你可以安装一个酷玩意儿－ Cygwin \[[3](http://www.google.com/url?q=http%3A%2F%2Fwww.cygwin.com%2F\&sa=D\&sntz=1\&usg=AOvVaw2wZqp8x7z5IrgPf\_iTT8YS)]，这是让 Windows 平台使用的 Unix 工具集。我曾在秘密情报网听过，这个能让全部的代码不经过修改就能编译。
+不过人们各有所好，Windows 的用户应该会很高兴知道，这份教程的内容大致上都能用在 Windows，只需要一点小改动。
 
-不过有些人可能想要用纯 Windows 的方法来做。只能说你很有勇气，而你所要做的事就是：立刻去弄个 Unix！喔，不是，我开玩笑的。这些日子以来，大家一直认为我对 Windows 是很友善的。
+有一样东西你应该认真考虑，那就是[适用于 Linux 的 Windows 子系统（WSL）](https://learn.microsoft.com/en-us/windows/wsl/)。它基本上可以让你在 Windows 10 上安装一个类似 Linux 虚拟机的东西。这样你的环境就绝对没问题了，而且可以原封不动地编译并运行这些程序。
 
-你所要做的事情就是［除非你安装了 Cygwin！］：首先要忽略我这边提过的很多系统 header（标头档），而你唯一需要 include （引用）的是：
+你也可以安装 [Cygwin](https://cygwin.com/)，这是给 Windows 用的 Unix 工具集。我听小道消息说，装了它就能让这些程序不经修改直接编译，不过我从来没有试过。
 
-```
-#include <winsock.h>
-```
+有些人可能想要用纯 Windows 的方法来做。你真有勇气，而你所要做的事就是：立刻去弄一台 Unix！喔，不是，我开玩笑的。这些日子以来，大家可是认为我对 Windows 比较友善了……
 
-等等，在你用 socket 库做任何事情之前，必须要先调用 WSAStartup()。代码看起来像这样：
+好啦好啦，我继续讲正事。
+
+你所要做的事情是：首先，忽略我在本教程中提到的几乎所有系统头文件，改成引用（include）：
 
 ```c
-#include <winsock.h>
-{
-  WSADATA wsaData; // if this doesn't work
-  //WSAData wsaData; // then try this instead
-
-  // MAKEWORD(1,1) for Winsock 1.1, MAKEWORD(2,0) for Winsock 2.0:
-
-  if (WSAStartup(MAKEWORD(1,1), &wsaData) != 0) {
-    fprintf(stderr, "WSAStartup failed.\n");
-    exit(1);
-  }
+#include <winsock2.h>
+#include <ws2tcpip.h>
 ```
 
-你也必须告诉编译器要链接（link） Winsock 程序库，在 Winsock 2.0 通常称为 wsock32.lib 或 winsock32.lib 或 ws2\_32.lib。在 VC++ 底下，可以透过项目（Project）菜单，在设置（Settings）底下 …。按下 Link tag，并找到＂Object/library modules＂的标题。新增＂wsock32.lib＂（或者你想要用的程序库）到表中。
+`winsock2` 是“新”版（大约 1994 年）的 Windows socket 库。
 
-最後，当你用好 socket 程序库时，你需要调用 WSACleanup()，细节请参考在线帮助手册。
+不幸的是，如果你引用了 `windows.h`，它会自动把旧的 `winsock.h`（第 1 版）头文件也拉进来，而它与 `winsock2.h` 会互相冲突！真好玩。
 
-只要你做好这些工作，本教程後面的示例应该都能顺利编译，只有少部分例外。
+所以如果你必须引用 `windows.h`，就需要定义一个宏，让它*不要*引用旧的头文件：
 
-还有一件事情，你不能用 close() 关闭 socket，你要用 closesocket() 来取代。而且 select() 只能用在 socket descriptors 上，不能用在 file descriptors（像 stdin 就是 0）。
+```c
+#define WIN32_LEAN_AND_MEAN  // 先写上这一行……
 
-还有一种你能用的 socket 类型，CSocket，细节请查询你的编译器手册。
+#include <windows.h>         // 现在就可以引用它了。
+#include <winsock2.h>        // 还有这个。
+```
 
-要取得更多关於 Winsock 的信息可以先阅读 Winsock FAQ \[[4](http://www.google.com/url?q=http%3A%2F%2Ftangentsoft.net%2Fwskfaq%2F\&sa=D\&sntz=1\&usg=AOvVaw3dqfoR-017v7jpewYXqrYn)]。
+等等！在用 socket 库做任何事情之前，你还必须先调用 `WSAStartup()`。你要把想用的 Winsock 版本（例如 2.2 版）传给这个函数，然后检查结果，确认该版本可以使用。
 
-最後，我听说 Windows 没有 fork() 系统调用，我在一些示例中会用到。你可能需要连结到 POSIX 程序库或要让程序能动的一些程序库，或许你也可以用 CreateProcess() 来取代。fork() 不需要参数，但是 CreateProcess() 却需要大约 480 亿个参数。如果你不想用，CreateThread() 会稍微比较容易理解 … 不过多线程（multithreading）的讨论则不在本教程的范畴中。我只能尽量提到而已，你明白的！
+代码看起来像这样：
 
-译注：作者说 480 亿个参数只是想表达 CreateProcess() 需要的参数很多。
+```c
+#include <winsock2.h>
+
+{
+    WSADATA wsaData;
+
+    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+        fprintf(stderr, "WSAStartup failed.\n");
+        exit(1);
+    }
+
+    if (LOBYTE(wsaData.wVersion) != 2 ||
+        HIBYTE(wsaData.wVersion) != 2)
+    {
+        fprintf(stderr,"Version 2.2 of Winsock not available.\n");
+        WSACleanup();
+        exit(2);
+    }
+```
+
+注意到里面调用了 `WSACleanup()`。当你用完 Winsock 库时，就需要调用它。
+
+你也必须告诉编译器要链接（link）Winsock 库，Winsock 2 的库叫做 `ws2_32.lib`。在 VC++ 中，可以通过 `Project`（项目）菜单的 `Settings...`（设置）来做。点击 `Link` 标签页，找到标题为“Object/library modules”的输入框，将“ws2_32.lib”（或者你想要用的库）加到列表中。
+
+至少我是这么听说的。
+
+只要你做好这些，本教程其余的示例应该大致上都能适用，只有少数例外。首先，你不能用 `close()` 关闭 socket，要改用 `closesocket()`。还有，`select()` 只能用在 socket 描述符（socket descriptor）上，不能用在文件描述符（file descriptor，例如代表 `stdin` 的 `0`）。
+
+还有一个可以使用的 socket 类，叫做 [`CSocket`](https://learn.microsoft.com/en-us/cpp/mfc/reference/csocket-class?view=msvc-170)，细节请查询你的编译器帮助手册。
+
+想获得更多关于 Winsock 的信息，[请看微软的官方页面](https://learn.microsoft.com/en-us/windows/win32/winsock/windows-sockets-start-page-2)。
+
+最后，我听说 Windows 没有 `fork()` 系统调用，不巧的是，我的一些示例会用到它。也许你需要链接 POSIX 库之类的东西才能让它运作，或者你也可以用 `CreateProcess()` 来取代。`fork()` 不需要参数，但是 `CreateProcess()` 却需要大约 480 亿个参数。如果你应付不来，`CreateThread()` 会稍微容易消化一点…… 可惜多线程（multithreading）的讨论不在本教程的范围内。我能讲的就只有这么多，你明白的！
+
+最后的最后，Steven Mitchell 已经将其中[一些示例移植](https://www.tallyhawk.net/WinsockExamples/)到 Winsock 了，去看看吧。
+
+译注：作者说 480 亿个参数只是想表达 `CreateProcess()` 需要的参数很多。

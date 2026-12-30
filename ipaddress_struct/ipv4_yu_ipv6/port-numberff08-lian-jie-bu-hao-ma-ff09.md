@@ -1,19 +1,13 @@
-# 3.1.2. Port Number（连接埠号码）
+# 3.1.2. Port Number（端口号）
 
-如果你还记得我之前跟你说过的分层网路模型（Layered Network Model），它将网路层（IP）与主机到主机间的传输层［TCP 与 UDP］分开。
+如果你还记得，我之前跟你说过[分层网络模型](../../whatissocket/di_ceng_man_tan_yu_wang_lu_li_lun.md)，它将互联网层（IP）与主机到主机的传输层（TCP 与 UDP）分开。请先跟上这部分的进度，再看下一段。
 
-我们要加快脚步了。
+原来，除了（IP 层使用的）IP 地址之外，TCP（stream sockets）还使用另一种地址，而刚好 UDP（datagram sockets）也是。它就是*端口号*（port number）。这是一个 16 位的数字，就像是连接的本地地址一样。
 
-除了 IP address 之外［IP 层］，有另一个 TCP［stream socket］使用的地址，刚好 UDP［datagram socket］也是。它就是 port number，这是一个 16-bit 的数字，就像是连线的本地端地址一样。
+可以把 IP 地址想成酒店的街道地址，而端口号就是房间号。这是个不错的比喻；或许以后我会再想一个跟汽车工业有关的比喻。
 
-将 IP address 想成饭店的地址，而 port number 就是饭店的房间号码。这是贴切的比喻；或许以後我会用汽车工业来比喻。
+假设你想要用一台电脑同时处理收到的电子邮件与网页服务，你要如何在只有一个 IP 地址的电脑上区分这两者呢？
 
-你说想要有一台电脑能处理收到的电子邮件与网页服务－你要如何在一台只有一个 IP 地址的电脑上分辨呢？
+嗯，互联网上不同的服务都有不同的知名（well-known）端口号。你可以在[庞大的 IANA 端口列表](https://www.iana.org/assignments/port-numbers)中找到它们，或者若你用的是 Unix 系统，可以看 `/etc/services` 文件。HTTP（网页）是端口 80、telnet 是端口 23、SMTP 是端口 25，而 [DOOM](https://en.wikipedia.org/wiki/Doom_%281993_video_game%29) 这款游戏使用端口 666 等，诸如此类。1024 以下的端口通常被视为特殊端口，一般需要特殊的操作系统权限才能使用。
 
-好，Internet 上不同的服务都有已知的（well-known）port numbers。你可以在 Big IANA Port 表 \[12] 中找到，或者若你在 Unix 系统上，你可以参考文件 /etc/services。HTTP（网站）是 port 80丶telnet 是 port 23丶SMTP 是 port 25，而 DOOM 游戏 \[13] 使用 port 666 等，诸如此类。Port 1024 以下通常是有特地用途的，而且要有操作系统管理员权限才能使用。
-
-摁，这就是 port number 的介绍。
-
-\[12] http://www.iana.org/assignments/port-numbers
-
-\[13] http://en.wikipedia.org/wiki/Doom\_(video\_game)
+嗯，大概就是这样了！

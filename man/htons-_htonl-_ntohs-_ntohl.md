@@ -1,8 +1,8 @@
-# htons(), htonl(), ntohs(), ntohl()
+# 9.12. htons(), htonl(), ntohs(), ntohl()
 
-將多位元組整數型別（multi-byte integer types）由 host byte order 轉換為 network byte order
+将多字节整数类型从主机字节序转换为网络字节序
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <netinet/in.h>
@@ -13,40 +13,42 @@ uint32_t ntohl(uint32_t netlong);
 uint16_t ntohs(uint16_t netshort);
 ```
 
-## 說明
+## 说明
 
-這真的只是來亂的，不同的電腦在多位元組整數［比如：任何比字元長的整數］都用不同的 byte orderings（位元組順序）。結果變成，如果你從 Intel 主機用 send() 送出一個兩 bytes 的 short int 給 Mac 主機［我是指在它們都成為 Intel 架構以前的事了］，在一台電腦上認為是 1 的數值，到了另一台電腦上卻可能是 256，反之亦然。
+为了让你非常不开心，不同的电脑在内部使用不同的字节序来存储它们的多字节整数（也就是任何大于 `char` 的整数）。结果就是，如果你将一个两字节的 `short int` 从 Intel 机器 `send()` 到 Mac（我是说在它们也变成 Intel 机器之前），一台电脑认为是数字 `1` 的东西，另一台会认为是数字 `256`，反之亦然。
 
-避免這個問題的方法是請大家拋開這些差異，並同意 Motorola 與 IBM 才是正道，而 Intel 的方法是旁門左道。所以我們應該在送出資料以前，先將我們的 byte ordering 轉換為 "big-endian"，因為 Intel 是 "little-endian" 的電腦。我們將偏好的 byte order 稱為 "Network Byte Order" 是很正確的，所以這些函式會將你電腦的 byte order 轉換為 network byte order，然後對方再轉回來。
+解决这个问题的方法，是大家把歧见放在一边，同意 Motorola 与 IBM 的做法是对的，而 Intel 的做法比较奇怪，所以我们在送出数据之前，都会将字节序转换为“大端序”。因为 Intel 是“小端序”的机器，所以将我们偏好的字节序称为“网络字节序”，在政治上要正确得多。所以这些函数会将你本机的字节序转换为网络字节序，也可以再转换回来。
 
-（這表示在 Intel 電腦上，這些函式旋轉了全部的 bytes 順序，而在 PowerPC 上，它們什麼都不用做，因為 PowerPC 就是以 Network Byte Order 的方式儲存資料。但無論如何你的程式碼應該每次都要用這些函式，因為有人可能會想在 Intel 電腦上執行你的程式，而你的程式還是得正常運作。）
+（这表示在 Intel 上，这些函数会交换所有的字节，而在 PowerPC 上它们什么都不做，因为字节已经是网络字节序了。不过你还是应该一律在代码中使用它们，因为可能有人会想要在 Intel 机器上编译它，并且仍然能正常运作。）
 
-注意，相關的型別是 32-bit（4 byte，可能是 int）與 16-bit（2 byte，很有可能是 short）的數值。64-bit 的電腦可能有一個 htonll() 來轉換 64-bit 的整數，但是我還沒看過，你可以自己寫一個。
+要注意的是，这里涉及的类型是 32 位（4 字节，大概是 `int`）与 16 位（2 字节，很可能是 `short`）的数字。
 
-不管怎樣，這些函式運作的方式就是，你要先決定是從（你電腦的）host byte order 轉換，還是從 network byte order 轉換。如果是從 "host"，那你要呼叫的函式開頭就是 "h"，否則就是 network 的 "n"。中間的函式名稱永遠都是 "to"，因為你是從某一種順序轉換到（"to"）另一種，而倒數第二個字母表示你要轉換的目的格式。最後的字母就是資料的大小，"s" 表示 short、"l" 表示 long，如下所示：
+在各种系统上有 64 位的版本。如果你的系统有的话，请查看 `<endian.h>` 中的 [`htobe64()`](https://man.archlinux.org/man/htobe64) 函数以及它的亲戚们（MacOS 显然没有）。而 GCC 有[交换字节的内建函数](https://gcc.gnu.org/onlinedocs/gcc/Byte-Swapping-Builtins.html)，甚至可以支持到 128 位。[或者你可以自己写](https://beej.us/guide/bgnet/source/examples/htonll.c)，不过只有在小端序的机器上才需要真的进行交换！
+
+总之，这些函数的运作方式是，你首先要决定，是要*从*主机（你机器的）字节序转换，还是从网络字节序转换。如果是“主机”，你要调用的函数的第一个字母就是“h”，否则就是代表“network”的“n”。函数名称的中间总是“to”，因为你是从一个转换“到”另一个，而倒数第二个字母表示你要转换*成*什么。最后一个字母是数据的大小，“s”代表 short，或“l”代表 long。因此：
+
+| 函数        | 说明                                          |
+| --------- | ------------------------------------------- |
+| `htons()` | `h`ost `to` `n`etwork `s`hort（主机到网络，short） |
+| `htonl()` | `h`ost `to` `n`etwork `l`ong（主机到网络，long）   |
+| `ntohs()` | `n`etwork `to` `h`ost `s`hort（网络到主机，short） |
+| `ntohl()` | `n`etwork `to` `h`ost `l`ong（网络到主机，long）   |
+
+## 返回值
+
+每个函数都会返回转换后的值。
+
+## 示例
 
 ```c
-htons()   host to network short
-htonl()   host to network long
-ntohs()   network to host short
-ntohl()   network to host long
-```
-
-## 傳回值
-
-每個函式傳回轉換過的值
-
-## 範例
-
-```
 uint32_t some_long = 10;
 uint16_t some_short = 20;
 
 uint32_t network_byte_order;
 
-// 轉換與傳送
+// 转换并送出
 network_byte_order = htonl(some_long);
 send(s, &network_byte_order, sizeof(uint32_t), 0);
 
-some_short == ntohs(htons(some_short)); // 這行判斷式為真
+some_short == ntohs(htons(some_short)); // 这个表达式为真
 ```

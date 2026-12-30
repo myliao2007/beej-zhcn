@@ -1,68 +1,59 @@
 # 9.3. connect()
 
-使用 socket 连接到服务器\
-\
-**函数原型**\
+将 socket 连接到服务器
 
+## 函数原型
 
 ```c
 #include <sys/types.h>
-
 #include <sys/socket.h>
 
 int connect(int sockfd, const struct sockaddr *serv_addr,
-
             socklen_t addrlen);
 ```
 
-**说明**\
-一旦你用 **socket()** call 建立了一个 socket descriptor 之后，你可以使用已知的 **connect()** system call 将这个 socket 联机到远程服务器。你该需做的是将 socket descriptor 与要连接的服务器 address 传递给 connect()（喔，还有 address 的长度，这个通常会传给这类的函数）。
+## 说明
 
-\
-通常这项信息会透过调用 **getaddrinfo()** 取得，但是如果你愿意，你也可以自行填写 struct sockaddr。\
-\
-若你尚未对这个 socket descriptor 呼叫 **bind()**，则会自动帮你绑定到你的 IP address 与一个随机的 local port（本地端口）。如果你不是服务器，这样还蛮不错的，因为你真的可以不用管理的 local port 是多少了；你只要注意远程的 port，这个可以在 serv\_addr 参数中设置。如果你有需要将 client socket 指定 IP address 与 port，那么你可以选择调用 **bind()** 来处理，不过这种情况是很少见的。
+当你用 `socket()` 调用创建了一个 socket 描述符之后，你就可以使用名副其实的 `connect()` 系统调用，将该 socket `connect()` 到远程服务器。你需要做的，就是将 socket 描述符，以及你想要进一步认识的服务器的地址传给它。（喔，还有地址的长度，像这样的函数通常都要传入它。）
 
-\
-一旦 socket 已经用 **connect()** 完成连接，你就可以随意使用这个 socket 来 **send()** 与 **recv()** 数据到你心里想的地方。\
-\
-特别注意：如果你用 **connect()** 与 SOCK\_DGRAM UDP socket 联机到远程主机，若你愿意，你也可以像使用 sendto() 与 recvfrom() 那样来使用 **send()** 与 **recv()**。
+这项信息通常来自调用 `getaddrinfo()` 的结果，不过如果你想要，也可以自己填写 `struct sockaddr`。
 
-\
-**返回值**\
-成功时返回零，或者发生错误时返回 -1（并设定相对应的 errno）。\
-\
-**范例**
+如果你还没有在该 socket 描述符上调用 `bind()`，它会自动绑定到你的 IP 地址与一个随机的本地端口。如果你不是服务器，这通常没有问题，因为你其实不在乎本地的端口是什么；你只在乎远程的端口是什么，好将它放入 `serv_addr` 参数。如果你真的想要让客户端的 socket 位于特定的 IP 地址与端口，你*可以*调用 `bind()`，不过这种情况相当少见。
+
+一旦 socket 完成 `connect()`，你就可以随心所欲地在上面 `send()` 与 `recv()` 数据。
+
+特别说明：如果你将一个 `SOCK_DGRAM` UDP socket `connect()` 到远程主机，除了 `sendto()` 与 `recvfrom()` 之外，你也可以使用 `send()` 与 `recv()`。如果你想要的话。
+
+## 返回值
+
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
+
+## 示例
 
 ```c
-// 连接到 www.example.com 的 port 80（http）
+// 连接到 www.example.com 端口 80（http）
 
 struct addrinfo hints, *res;
-
 int sockfd;
 
-// 首先，使用 getaddrinfo() 取得地址数据：
+// 首先，用 getaddrinfo() 填好地址结构体：
 
 memset(&hints, 0, sizeof hints);
-
-hints.ai_family = AF_UNSPEC; // use IPv4 or IPv6, whichever
-
+hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6 都可以
 hints.ai_socktype = SOCK_STREAM;
 
-// 我们可以在下一行用 "http" 取代 "80"：
-
+// 下一行的 "http" 也可以改成 "80"：
 getaddrinfo("www.example.com", "http", &hints, &res);
 
-// 建立一个 socket:
+// 创建一个 socket：
 
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 
-// 将 socket 连接到我们在 getaddrinfo() 里指定的 address 与 port：
+// 将它连接到我们传给 getaddrinfo() 的地址与端口：
 
 connect(sockfd, res->ai_addr, res->ai_addrlen);
 ```
 
+## 参考
 
-
-**参考**\
-**socket()**, **bind()**
+[`socket()`](socket.md)、[`bind()`](bind.md)

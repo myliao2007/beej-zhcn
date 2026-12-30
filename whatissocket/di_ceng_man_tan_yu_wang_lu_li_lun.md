@@ -1,53 +1,43 @@
-# 2.2. 底层漫谈与网路理论
+# 2.2. 底层漫谈与网络理论
 
-嘿！孩子们，该是学习数据封装（Data Encapsulation）的时候了。这很重要。它就是非常的重要，所以如果你是在加州这里上的网路课程，也只能学到皮毛。
+既然我刚刚提到了协议的分层，那就该来谈谈网络到底是如何运作的，并且举一些例子说明 `SOCK_DGRAM` 数据包是如何打造的。实际上，你大概可以跳过这一节。不过，这是很好的背景知识。
 
-基本上我们会讲到这些：数据包的诞生丶将数据包打包［＂封装＂］到第一个协议［所谓的 TFTP 协议］的 header 中［几乎是最底层了］，接着将全部的东西［包含 TFTP header］封装到下一个协议中［所谓的 UDP］，接着下一个协议［IP］，最後衔接到硬件［实体］层上面的协议［所谓的 Ethernet，以太网］。
+![数据封装](../.gitbook/assets/encapsulation_packet.png)
 
-当另一台电脑收到数据包时，硬件会解开 Ethernet header，而 kernel 会解开 IP 与 UDP header，再来由 TFTP 程序解开 TFTP header，最後程序可以取得数据。
+嘿！孩子们，该是学习*数据封装*（Data Encapsulation）的时候了！这非常非常重要。它重要到如果你来我们奇科州立大学（Chico State）上网络课程，说不定就能学到它 `;-)`。基本上它是这么说的：一个数据包诞生了，第一个协议（例如 TFTP 协议）用一个头部（header，偶尔还有尾部 footer）将数据包包装（“封装”）起来，然后下一个协议（例如 UDP）将全部的东西（包含 TFTP 头部）再封装一次，接着再由下一个协议（IP）封装一次，最后由硬件（物理）层上的协议（例如以太网，Ethernet）再封装一次。
 
-现在我最後要谈个声名狼藉的分层网路模型（Layered Network Model），亦称＂ISO/OSI＂。这个网路模型介绍了一个网路功能系统，有许多其它模型的优点。例如，你可以写刚好一样的 socket 程序，而不用管数据在实体上是怎麽传送的［Serial丶thin Ethernet丶AUI 之类］。因为在底层的程序会帮你处理这件事。真正的网路硬件与拓朴对 socket 程序设计师而言是透明的。
+当另一台电脑收到数据包时，硬件会剥掉以太网头部，内核会剥掉 IP 与 UDP 头部，TFTP 程序会剥掉 TFTP 头部，最后终于取得数据。
 
-不罗嗦，我将介绍这个成熟模型的分层。为了网路课程的测验，要记住这些。
+现在我终于可以谈谈声名狼藉的*分层网络模型*（Layered Network Model，亦称“ISO/OSI”）。这个网络模型描述了一个网络功能的体系，它比其它模型有许多优点。例如，你可以写出完全一样的 socket 程序，而不用管数据在物理上是怎么传送的（串口、细缆以太网、AUI，随便什么），因为在底层的程序会帮你处理这件事。实际的网络硬件与拓扑对 socket 程序员而言是透明的。
 
-* Application（应用层）
-* Presentation（表现层）
-* Session（会谈层）
-* Transport（传输层）
-* Network（网路层）
-* Data Link（数据链结层）
-* Physical（实体层）
+不啰嗦，我直接列出这个完整模型的分层。网络课考试时要记住这些：
 
-实体层就是硬件（serial丶Ethernet 等）。而应用层你可以尽可能的想像，这是个用户与网路互动的地方。
+* 应用层（Application）
+* 表示层（Presentation）
+* 会话层（Session）
+* 传输层（Transport）
+* 网络层（Network）
+* 数据链路层（Data Link）
+* 物理层（Physical）
 
-现在这个模型已经很普及，所以你如果愿意的话，或许可以将它当作是一本汽车修理指南来使用。与 Unix 比较相容的分层模型有：
+物理层就是硬件（串口、以太网等）。而应用层则是你所能想象离物理层最远的地方，这是用户与网络互动的地方。
 
-* 应用层（Application layer：telnet丶ftp 等）
-* 主机到主机的传输层（Transport layer：TCP丶UDP）
-* 互联网层（Internet layer：IP 与路由遶送）
-* 网路存取层（Network Access Layer：Ethernet丶wi-fi丶诸如此类）
+其实，这个模型实在太通用了，如果你真的想要的话，或许还可以拿它当汽车修理指南来用。与 Unix 比较一致的分层模型可能是：
 
-此时，你或许能知道这几层是如何对应到原始数据的封装。
+* 应用层（Application Layer：*telnet、ftp 等*）
+* 主机到主机的传输层（Host-to-Host Transport Layer：*TCP、UDP*）
+* 互联网层（Internet Layer：*IP 与路由*）
+* 网络接入层（Network Access Layer：*以太网、Wi-Fi，诸如此类*）
 
-看看在打造一个简单的数据包需要多少工作呢？
+此时，你或许能看出这几层是如何对应到原始数据的封装。
 
-天阿！你得自己用＂cat＂将数据填入数据包的 header 里！
+看看打造一个简单的数据包需要多少工作？天啊！而且你还得自己用“`cat`”输入数据包的头部！开玩笑的啦。对于 stream sockets，你需要做的只有用 `send()` 将数据送出。对于 datagram sockets，你需要做的只有用你所选择的方式封装数据包，然后用 `sendto()` 送出。内核会自动帮你加上传输层与互联网层，而硬件会处理网络接入层。啊，现代科技。
 
-开玩笑的啦。
-
-你对 stream socket 需要做的只有用 send() 将数据送出。而在 datagram socket 需要你做的是，用你所选择的方式封装该数据包，并且用 sendto() 送出。Kernel 会自动帮你建立传输层与网路层，而硬件处理网路存取层。啊！真现代化的技术。
-
-所以该结束我们短暂的网路理论之旅了。
-
-喔！对了，我忘记告诉你我想要谈谈 routing（路由）了。恩，没事！没关系，我不打算全部讲完。
-
-Router（路由器）会解开数据包的 IP header，参考自己的 routing table（路由表）…。如果你真的很想知道，你可以读 IP RFC \[9]。如果你永远都不想碰它，其实你也可以过得很好。
-
-\[9] [http://tools.ietf.org/html/rfc791](http://www.google.com/url?q=http%3A%2F%2Ftools.ietf.org%2Fhtml%2Frfc791\&sa=D\&sntz=1\&usg=AOvVaw3DMRoLjyzQzt-AeCtgAZ43)
+我们短暂的网络理论之旅就到此结束。喔对了，我忘记告诉你我想要谈的关于路由（routing）的所有事情：什么都没有！没错，我完全不打算谈它。路由器（router）会剥开数据包到 IP 头部，查询它的路由表（routing table），*巴拉巴拉巴拉*。如果你真的真的很在意，就去看 [IP RFC](https://tools.ietf.org/html/rfc791)。如果你永远都没学过它，嗯，你还是会活得好好的。
 
 译注：
 
-若读者想要深入了解互联网或 TCP/IP 观念，以下是译者推荐的参考文献，这些都是网路 TCP/IP 观念的经典着作。
+若读者想要深入了解互联网或 TCP/IP 观念，以下是译者推荐的参考文献，这些都是网络 TCP/IP 观念的经典著作。
 
 \[C1] Behrouz Forouzan, [TCP/IP Protocol Suite](http://www.google.com/url?q=http%3A%2F%2Fwww.amazon.com%2Fgp%2Fproduct%2F0073376043%2Fref%3Das\_li\_tf\_tl%3Fie%3DUTF8%26camp%3D1789%26creative%3D9325%26creativeASIN%3D0073376043%26linkCode%3Das2%26tag%3Dapla0fb9-20\&sa=D\&sntz=1\&usg=AOvVaw0aBv4fWUC2rKA373nsWVhh), 4 edition, Mcgraw-Hill Inc., 2009.
 

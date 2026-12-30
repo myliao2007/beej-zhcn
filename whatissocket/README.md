@@ -1,27 +1,13 @@
 # 2. 何谓 Socket
 
-你一直听到人家在讲＂sockets＂（套接字），你可能也想知道这些是什麽东西。
+你一直听到人家在讲“sockets”（套接字），你可能也想知道这些到底是什么东西。好的，其实它们是：利用标准 Unix 文件描述符（file descriptor）与其它程序沟通的一种方式。
 
-好的，其实它们是：利用标准 UNIX file descriptors（文件描述符）与其它程序沟通的一种方式。
+什么？
 
-什麽？
+OK，你可能听过有些 Unix 黑客（hacker）说：“我的天呀！在 Unix 系统中，*任何东西*都是文件！”他说的可能是这个事实：当 Unix 程序要做任何类型的 I/O 时，它们都是通过读写文件描述符来进行的。文件描述符单纯只是一个跟已打开的文件有关联的整数。不过（关键来了），这个文件可以是一个网络连接、FIFO、管道（pipe）、终端（terminal）、真实的磁盘文件，或几乎任何其它东西。在 Unix 中，任何东西*都是*文件！所以当你想要通过互联网（Internet）跟其它程序沟通时，你会通过一个文件描述符来进行，这点你一定要相信。
 
-OK，你可能有听过有些黑客（hacker）说过：＂我的天呀！在 UNIX 系统中的任何东西都可以视为文件！＂
+“那么，万事通先生，我要去哪里取得这个用在网络通信的文件描述符呢？”这大概是你现在最不关心的问题，不过我还是要回答：调用 `socket()` 系统例程（system routine）。它会返回 socket 描述符（socket descriptor），然后你就可以用专门的 `send()` 与 `recv()`（[`man send`](../man/send-_sendto.md)、[`man recv`](../man/recv-_recvfrom.md)）socket 调用，通过它进行通信。
 
-他说的是事实。当 UNIX 程序要做任何类型的 I/O 时，它们会读写 file descriptor。File descriptor 单纯只是跟已开启文件有关的整数。只是［关键在於］，该文件可以是一个网路连接丶FIFO丶pipe（管道）丶terminal（终端）丶真实的磁盘文件丶或只是相关的东西。在 UNIX 所见都是文件！所以当你想要透过 Internet（互联网）跟其它的程序沟通时，你需要透过一个 file descriptor 来达成，这点你一定要相信。
+“不过，等一下！”现在你可能会大喊：“既然它是个文件描述符，看在海神的份上，为什么我不能直接用一般的 `read()` 与 `write()` 调用来通过 socket 进行通信？”简短的答案是：“可以！”详细一点的答案是：“可以，不过 `send()` 与 `recv()` 能让你对数据传输有更多的控制。”
 
-＂那麽，Smarty-Pants 先生，我在哪里可以取得这个用在网路通訊的 file descriptor 呢？＂
-
-这可能是你现在心里的问题，我会跟你说的：你能调用 socket() system routine（系统例程）。它会传回 socket descriptor，你可以用精心设计的 send() 与 recv() socket calls［man send丶man recv］来透过 socket descriptor 进行通讯。
-
-＂不过，嘿嘿！＂
-
-现在你可能在想：＂既然只是个 file descriptor，为什麽我不能用一般的 read() 与 write() call 透过 socket 进行通讯，而要用这什麽鬼东西？＂
-
-简单说：＂可以！＂
-
-详细点的说法是：＂可以，不过 send() 与 recv() 让你能对数据传输有更多的控制权＂。
-
-接下来呢？
-
-这麽说吧：有很多种 sockets，如 DARPA Internet Sockets（互联网地址）丶本地节点的路径名（path names on a local node，UNIX Sockets）丶CCITT X.25 地址（你可以放心忽略 X.25 Sockets），可能还有其它的，要看你用的是哪种 UNIX 系统。在这里我们只讨论第一种：Internet Sockets。
+接下来呢？这么说吧：socket 有很多种，有 DARPA 互联网地址（Internet Sockets）、本地节点的路径名（Unix Sockets）、CCITT X.25 地址（X.25 Sockets，你可以放心忽略），可能还有许多其它种类，这要看你用的是哪种 Unix 系统。本教程只讨论第一种：Internet Sockets。

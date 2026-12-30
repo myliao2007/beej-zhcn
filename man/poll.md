@@ -1,8 +1,8 @@
-# poll()
+# 9.17. poll()
 
-同時對多個 socket 進行事件測試
+同时检测多个 sockets 上的事件
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/poll.h>
@@ -10,38 +10,43 @@
 int poll(struct pollfd *ufds, unsigned int nfds, int timeout);
 ```
 
-## 說明
+## 说明
 
-這個函式非常類似 select()，它們兩者都監看整組 file descriptor 的事件，比如進入的資料是就緒可收［ready to recv()］、socket 是就緒可送［ready to send()］ 資料、out-of-band 資料是就緒可收［ready to recv()］、錯誤等。
+这个函数与 `select()` 非常类似，它们都会监视一组文件描述符上的事件，例如有进来的数据可以 `recv()`、socket 可以 `send()` 数据、有带外（out-of-band）数据可以 `recv()`、错误等。
 
-基本的想法是，你透過 ufds 傳遞一個有 nfds 個 struct pollfd 的陣列，並以毫秒（millisecond）為單位設定 timeout 時間（一秒有 1,000 毫秒），若陣列中的每個 socket descriptor 都沒有事件發生時，則隨著 timeout 時間耗盡，poll() 就會返回。如果你不需要 timeout，要讓 poll() 一直等待，那麼可以將 timeout 設定為負值。
+基本的概念是，你在 `ufds` 中传入一个由 `nfds` 个 `struct pollfd` 组成的数组，以及以毫秒为单位的超时时间（一秒有 1000 毫秒）。如果你想要永远等待，`timeout` 可以是负数。如果在超时之前，任何一个 socket 描述符上都没有发生事件，`poll()` 就会返回。
 
-陣列中的每個 struct pollfd 元素（element）表示一個 socket descriptor，且包含了下列的欄位：
+`struct pollfd` 数组中的每个元素代表一个 socket 描述符，并包含下列字段：
 
 ```c
 struct pollfd {
-    int fd;         // the socket descriptor
-    short events;   // bitmap of events we're interested in
-    short revents;  // when poll() returns, bitmap of events that occurred
+    int fd;         // socket 描述符
+    short events;   // 我们感兴趣的事件位图
+    short revents;  // 返回后，已发生的事件位图
 };
 ```
 
-在呼叫 poll() 以前，將 fd 帶入 socket descriptor 的值（若你將 fd 設定為負值，這個 struct pollfd 就會被忽略掉，並且將它的 revents 欄位設定為零），接著用 OR 位元運算下列的 macros（巨集）以建構 events 欄位：
+在调用 `poll()` 之前，将 socket 描述符填入 `fd`（如果你将 `fd` 设置为负数，这个 `struct pollfd` 就会被忽略，而它的 `revents` 字段会设置为零），然后将下列的宏进行按位或，组成 `events` 字段：
 
-* POLLIN          當這個 socket 上的資料已經就緒可以收［recv()］時，通知（alert）我。
-* POLLOUT         當我可以送［send()］資料到這個 socket 而不會 blocking 時，通知我。
-*   POLLPRI         當 out-of-band data 就緒可收時，通知我。
+| 宏         | 说明                                     |
+| --------- | -------------------------------------- |
+| `POLLIN`  | 当这个 socket 有数据可以 `recv()` 时通知我。        |
+| `POLLOUT` | 当我可以对这个 socket `send()` 数据而不会阻塞时通知我。 |
+| `POLLPRI` | 当这个 socket 有带外数据可以 `recv()` 时通知我。      |
 
-    一旦 poll() call 返回時，會透過對上述欄位進行 OR 位元運算來建構 revents 欄位，以告訴你哪些 descriptor 目前已經有事件發生，此外，其它的欄位可能會保持原值：
-* POLLERR         在這個 socket 上已經發生錯誤
-* POLLHUP         遠端連線已經斷線。
-* POLLNVAL        fd socket descriptor 有點問題，或許是因為沒有初始化？
+当 `poll()` 调用返回时，`revents` 字段会由上面字段的按位或组成，告诉你哪些描述符确实发生了该事件。此外，还可能会出现这些其它的字段：
 
-## 傳回值
+| 宏          | 说明                                      |
+| ---------- | --------------------------------------- |
+| `POLLERR`  | 这个 socket 发生了错误。                       |
+| `POLLHUP`  | 连接的远程那边已挂断。                            |
+| `POLLNVAL` | socket 描述符 `fd` 有问题，也许它没有初始化？ |
 
-傳回 ufds 陣列中，有事件發生的元素（element）數量；如果發生 timeout 時，這個值會是零。錯誤時會傳回 -1（並設定相對應的 errno）。
+## 返回值
 
-## 範例
+返回 `ufds` 数组中有事件发生的元素数量；如果发生超时，它可以是零。错误时也会返回 `-1`（并设置相应的 `errno`）。
+
+## 示例
 
 ```c
 int s1, s2;
@@ -52,44 +57,44 @@ struct pollfd ufds[2];
 s1 = socket(PF_INET, SOCK_STREAM, 0);
 s2 = socket(PF_INET, SOCK_STREAM, 0);
 
-// 假設此時我們已經都連線到 server 了
+// 假设此时我们已经将两者都连接到服务器
 //connect(s1, ...)...
 //connect(s2, ...)...
 
-// 設定 file descriptors 陣列
+// 设置文件描述符数组。
 //
-// 在此例中，我們想要知道何時有就緒的一般資料或 out-of-band（頻外）資料要收
-// 
+// 在这个示例中，我们想要知道何时有一般数据或
+// 带外（OOB）数据就绪，可以 recv()……
 
 ufds[0].fd = s1;
-ufds[0].events = POLLIN | POLLPRI; // 要檢查是一般資料或 out-of-band 資料
+ufds[0].events = POLLIN | POLLPRI; // 检查一般数据或带外数据
 
-ufds[1] = s2;
-ufds[1].events = POLLIN; // 只檢查一般的資料
+ufds[1].fd = s2;
+ufds[1].events = POLLIN; // 只检查一般数据
 
-// 等待 sockets 上的事件，timeout 時間是 3.5 秒
+// 等待 sockets 上的事件，3.5 秒超时
 rv = poll(ufds, 2, 3500);
 
 if (rv == -1) {
-    perror("poll"); // poll() 時發生錯誤
+    perror("poll"); // poll() 发生错误
 } else if (rv == 0) {
-    printf("Timeout occurred!  No data after 3.5 seconds.\n");
+    printf("Timeout occurred! No data after 3.5 seconds.\n");
 } else {
-    // 檢查 s1 上的事件：
+    // 检查 s1 上的事件：
     if (ufds[0].revents & POLLIN) {
-        recv(s1, buf1, sizeof buf1, 0); // 接收一般的資料
+        recv(s1, buf1, sizeof buf1, 0); // 接收一般数据
     }
     if (ufds[0].revents & POLLPRI) {
-        recv(s1, buf1, sizeof buf1, MSG_OOB); // out-of-band 資料
+        recv(s1, buf1, sizeof buf1, MSG_OOB); // 带外数据
     }
 
-    // 檢查 s2 上的事件：
+    // 检查 s2 上的事件：
     if (ufds[1].revents & POLLIN) {
-        recv(s2, buf2, sizeof buf2, 0);
+        recv(s1, buf2, sizeof buf2, 0);
     }
 }
 ```
 
-## 參考
+## 参考
 
-select()
+[`select()`](select.md)

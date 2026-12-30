@@ -1,8 +1,8 @@
-# recv(), recvfrom()
+# 9.18. recv(), recvfrom()
 
-接收 socket 的資料
+在 socket 上接收数据
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/types.h>
@@ -13,50 +13,55 @@ ssize_t recvfrom(int s, void *buf, size_t len, int flags,
                  struct sockaddr *from, socklen_t *fromlen);
 ```
 
-## 說明
+## 说明
 
-一旦你設定好 socket 以及建立了連線，你就可以開始讀取遠端送來的資料（TCP SOCK\_STREAM socket 使用 recv() 、UDP SOCK\_DGRAM socket 使用 recvfrom()）。
+一旦你有了一个已经设置好并连接的 socket，你就可以使用 `recv()`（用于 TCP `SOCK_STREAM` sockets）与 `recvfrom()`（用于 UDP `SOCK_DGRAM` sockets），读取从远程那边进来的数据。
 
-這兩個函式都會用到 socket descriptor、指向 buf 緩衝區的指標、緩衝區的大小（單位是 byte）、以及要控制函式運作方式的 flags set。
+这两个函数都接受 socket 描述符 `s`、一个指向缓冲区 `buf` 的指针、缓冲区以字节为单位的大小 `len`，以及一组控制函数如何运作的 `flags`。
 
-此外，recvfrom() 會需要一個 struct sockaddr\*，這可以讓你知道資料來自何處，並將 struct sockaddr 的長度填入 fromlen（你必須將 fromlen 初始化為 from 或 struct sockaddr 的大小）。
+此外，`recvfrom()` 还接受一个 `struct sockaddr*` 类型的 `from`，它会告诉你数据来自哪里，并且会将 `struct sockaddr` 的大小填入 `fromlen`。（你也必须将 `fromlen` 初始化为 `from` 或 `struct sockaddr` 的大小。）
 
-所以你可以傳遞那些奇妙的 flags 呢？這裡列出一部分，但是你系統所支援的功能你應該要自行查看你的 man 使用手冊。你可以用 OR 位元運算來同時使用這些 flags，如果你只是想要使用一般香草口味的 recv()，那只要將 flags 設定為 0 就可以了。
+那么，你可以将哪些奇妙的标志传入这个函数呢？这里是其中一些，不过你应该查看你本地的 man 手册，以取得更多信息，以及你的系统实际上支持哪些。你可以将它们进行按位或，或者如果你想要一般的普通 `recv()`，就将 `flags` 设置为 `0`。
 
-* MSG\_OOB    接收 Out of Band（頻外）資料，這個要接收的資料是有設定 MSG\_OOB flag 的 send() 所送來的。身為接收端，會有 SIGURG 訊號來告訴你有緊急資料（urgent data）需要處理。所以你可以在這個訊號的處理常式（handler）中搭配 MSG\_OOB flag 來呼叫 recv()。
-* MSG\_PEEK    如果你想要假裝呼叫 recv()（裝個樣子），你可以搭配這個 flag 來呼叫 flag，這個可以讓你知道緩衝區中有哪些資料存在，這個 flag 可以讓 recv() 先預覽緩衝區中的資料而沒有真正的接收進來，下次沒有用 MSG\_PEEK 的 recv() 才會真的將這些資料收進來。
-* MSG\_WAITALL    你可以用這個 flag 告訴 recv()，資料長度沒有達到你在 len 參數指定的長度以前別想返回，雖然在特殊的情況下還是事與願違，比如遇到訊號中斷了 recv() call、發生了一些錯誤、或者遠端關閉連線之類的情況。這就別跟它計較了。
+| 宏             | 说明                                                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MSG_OOB`     | 接收带外数据（Out of Band data）。如果对方在 `send()` 时用 `MSG_OOB` 标志送数据给你，这就是取得它的方法。作为接收端，你会收到 `SIGURG` 信号，告诉你有紧急数据。在该信号的处理函数中，你可以用这个 `MSG_OOB` 标志调用 `recv()`。         |
+| `MSG_PEEK`    | 如果你想要“假装”调用 `recv()`，你可以用这个标志来调用它。这会告诉你，当你“真的”调用 `recv()`（也就是*没有* `MSG_PEEK` 标志）时，缓冲区中有什么在等着你。它就像是下一次 `recv()` 调用的抢先预览。                                   |
+| `MSG_WAITALL` | 告诉 `recv()`，在收到你在 `len` 参数中指定的所有数据之前不要返回。不过，在极端情况下它会忽略你的愿望，例如有信号中断了调用、发生了某个错误，或者远程那边关闭了连接等。别生它的气。                                                               |
 
-當你呼叫 recv() 時，它會 block，直到讀到了一些資料，如果你希望它不會 block，那麼可以將 socket 設定為 non-blocking、或者是在呼叫 recv() 或 recvfrom() 以前，使用 select() 或 poll() 檢查 socket 上是否有資料。
+当你调用 `recv()` 时，它会阻塞，直到有一些数据可以读取为止。如果你不想要阻塞，请将 socket 设置为非阻塞，或者在调用 `recv()` 或 `recvfrom()` 之前，先用 `select()` 或 `poll()` 检查是否有进来的数据。
 
-## 傳回值
+## 返回值
 
-傳回實際接收的資料數（可能會比你在 len 參數中指定的還要少）、錯誤時傳回 -1（並設定相對應的 errno）。
+返回实际接收到的字节数（可能会少于你在 `len` 参数中要求的数量），错误时则返回 `-1`（并设置相应的 `errno`）。
 
-若遠端關閉了連線，則 recv() 會傳回 0，這是一般用來判斷遠端是否關閉連線的方式。
+如果远程那边已经关闭了连接，`recv()` 会返回 `0`。这是判断远程那边是否已经关闭连接的正常方法。正常是好事，叛逆的家伙！
 
-## 範例
+## 示例
 
 ```c
-// stream sockets 與 recv()
+// stream sockets 与 recv()
 
 struct addrinfo hints, *res;
 int sockfd;
 char buf[512];
 int byte_count;
 
-// 取得 host 資訊，建立 socket，並建立連線
+// 取得主机信息，创建 socket，并连接它
 memset(&hints, 0, sizeof hints);
-hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6，兩者皆可
+hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6 都可以
 hints.ai_socktype = SOCK_STREAM;
 getaddrinfo("www.example.com", "3490", &hints, &res);
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 connect(sockfd, res->ai_addr, res->ai_addrlen);
 
-// 好的！現在我們已經連線，我們可以開始接收資料！
+// 好的！既然已经连接了，我们可以接收一些数据！
 byte_count = recv(sockfd, buf, sizeof buf, 0);
 printf("recv()'d %d bytes of data in buf\n", byte_count);
-// datagram sockets 與 recvfrom()
+```
+
+```c
+// datagram sockets 与 recvfrom()
 
 struct addrinfo hints, *res;
 int sockfd;
@@ -66,16 +71,16 @@ struct sockaddr_storage addr;
 char buf[512];
 char ipstr[INET6_ADDRSTRLEN];
 
-// 取得 host 資訊、建立 socket、將 socket bind 到 port 4950
+// 取得主机信息，创建 socket，绑定到端口 4950
 memset(&hints, 0, sizeof hints);
-hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6，兩者皆可
+hints.ai_family = AF_UNSPEC;  // 使用 IPv4 或 IPv6 都可以
 hints.ai_socktype = SOCK_DGRAM;
 hints.ai_flags = AI_PASSIVE;
 getaddrinfo(NULL, "4950", &hints, &res);
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 bind(sockfd, res->ai_addr, res->ai_addrlen);
 
-// 不需要使用 accept()，直接使用 recvfrom()：
+// 不需要 accept()，只要 recvfrom()：
 
 fromlen = sizeof addr;
 byte_count = recvfrom(sockfd, buf, sizeof buf, 0, &addr, &fromlen);
@@ -84,11 +89,11 @@ printf("recv()'d %d bytes of data in buf\n", byte_count);
 printf("from IP address %s\n",
     inet_ntop(addr.ss_family,
         addr.ss_family == AF_INET?
-            ((struct sockadd_in *)&addr)->sin_addr:
-            ((struct sockadd_in6 *)&addr)->sin6_addr,
+            ((struct sockaddr_in *)&addr)->sin_addr:
+            ((struct sockaddr_in6 *)&addr)->sin6_addr,
         ipstr, sizeof ipstr);
 ```
 
-## 參考
+## 参考
 
-send(), sendto(), select(), poll(), Blocking
+[`send()`](send-_sendto.md)、[`sendto()`](send-_sendto.md)、[`select()`](select.md)、[`poll()`](poll.md)、[阻塞（Blocking）](../advanced_tech/blockingff08_zu_sai_ff09.md)

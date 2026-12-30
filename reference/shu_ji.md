@@ -1,24 +1,9 @@
 # 10.1. 书籍
 
-在一些老学校，你很容易就能借到纸质书，请试着阅读下列推荐的这几本好书。\
-\
-我曾经加入一个很有名的网路书商，不过他们新的客户追踪系统与已出版的文件无法兼容。因此，我不能收到任何反馈了。所以，如果你同情我的处境，请使用 paypal 赞助我［beej@beej.us］:-)
+如果你想要老派的、真的可以拿在手上的纸质书，请试试下列这些优秀的书籍。这些链接会转向一家知名书商的推广链接，让我得到一些不错的回扣。如果你只是想要慷慨一下，也可以通过 PayPal 捐款到 [`beej@beej.us`](mailto:beej@beej.us)。`:-)`
 
-* Unix Network Programming, volumes 1-2 by W. Richard Stevens. Published by Prentice Hall. ISBNs for volumes 1-2: 0131411551 \[43], 0130810819 \[44].
-* Internetworking with TCP/IP, volumes I-III by Douglas E. Comer and David L. Stevens. Published by Prentice Hall. ISBNs for volumes I, II, and III: 0131876716 \[45], 0130319961 \[46], 0130320714 \[47].
-* TCP/IP Illustrated, volumes 1-3 by W. Richard Stevens and Gary R. Wright. Published by Addison Wesley.ISBNs for volumes 1, 2, and 3 (and a 3-volume set): 0201633469 \[48], 020163354X \[49], 0201634953 \[50], (0201776316 \[51]).
-* TCP/IP Network Administration by Craig Hunt. Published by O'Reilly & Associates, Inc. ISBN 0596002971 \[52].
-* Advanced Programming in the UNIX Environment by W. Richard Stevens. Published by Addison Wesley. ISBN 0201433079 \[53].
-
-\
-\[43] http://beej.us/guide/url/unixnet1\
-\[44] http://beej.us/guide/url/unixnet2\
-\[45] http://beej.us/guide/url/intertcp1\
-\[46] http://beej.us/guide/url/intertcp2\
-\[47] http://beej.us/guide/url/intertcp3\
-\[48] http://beej.us/guide/url/tcpi1\
-\[49] http://beej.us/guide/url/tcpi2\
-\[50] http://beej.us/guide/url/tcpi3\
-\[51] http://beej.us/guide/url/tcpi123\
-\[52] http://beej.us/guide/url/tcpna\
-\[53] http://beej.us/guide/url/advunix
+* **Unix Network Programming, volumes 1-2** by W. Richard Stevens. Published by Addison-Wesley Professional and Prentice Hall. 第 1-2 卷的 ISBN：[978-0131411555](https://beej.us/guide/url/unixnet1)、[978-0130810816](https://beej.us/guide/url/unixnet2)。
+* **Internetworking with TCP/IP, volume I** by Douglas E. Comer. Published by Pearson. ISBN：[978-0136085300](https://beej.us/guide/url/intertcp1)。
+* **TCP/IP Illustrated, volumes 1-3** by W. Richard Stevens and Gary R. Wright. Published by Addison Wesley. 第 1、2、3 卷（以及三卷套装）的 ISBN：[978-0201633467](https://beej.us/guide/url/tcpi1)、[978-0201633542](https://beej.us/guide/url/tcpi2)、[978-0201634952](https://beej.us/guide/url/tcpi3)（[978-0201776317](https://beej.us/guide/url/tcpi123)）。
+* **TCP/IP Network Administration** by Craig Hunt. Published by O'Reilly & Associates, Inc. ISBN：[978-0596002978](https://beej.us/guide/url/tcpna)。
+* **Advanced Programming in the UNIX Environment** by W. Richard Stevens. Published by Addison Wesley. ISBN：[978-0321637734](https://beej.us/guide/url/advunix)。

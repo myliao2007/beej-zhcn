@@ -1,8 +1,8 @@
-# errno
+# 9.10. errno
 
-儲存上次 system call 的錯誤碼
+存放上一次系统调用的错误码
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <errno.h>
@@ -10,41 +10,41 @@
 int errno;
 ```
 
-## 說明
+## 说明
 
-這個變數用來儲存 system call 的錯誤資訊，比如像：socket() 與 listen() 錯誤時會傳回 -1，並設定 errno 的值，讓你可以知道發生了什麼樣的錯誤。
+这个变量存放了许多系统调用的错误信息。如果你还记得，像 `socket()` 与 `listen()` 这样的函数在错误时会返回 `-1`，并设置 `errno` 的确切值，让你明确知道发生了哪个错误。
 
-標頭檔 errno.h 列出了許多錯誤的常數符號，比如：EADDRINUSE、EPIPE、ECONNREFUSED 等。你本機上的 man 手冊會告訴你錯誤時所傳回的錯誤碼有哪些，而你可以在執行期時利用這些錯誤碼來分別處理不同的錯誤。
+头文件 `errno.h` 列出了一堆表示错误的符号常量，例如 `EADDRINUSE`、`EPIPE`、`ECONNREFUSED` 等。你本地的 man 手册会告诉你可能返回哪些错误码，而你可以在运行时使用它们，以不同的方式处理不同的错误。
 
-或者，更普遍的是，你可以呼叫 perror() 或 strerror() 取得人們方便閱讀的錯誤訊息。
+或者，更常见的是，你可以调用 `perror()` 或 `strerror()`，取得人类可读的错误信息。
 
-對於喜歡用多執行緒（multithreading）的人，有件事需要注意：就是多數系統上的 errno 會定義為 threadsafe 的方式。（也就是說，它並不是一個全域變數，但是在單執行緒的環境中，它的行為跟全域變數一樣）。
+对于多线程的爱好者，有件事要注意：在大多数系统上，`errno` 是以线程安全（threadsafe）的方式定义的。（也就是说，它其实不是一个全局变量，不过它的行为就跟单线程环境中的全局变量一样。）
 
-## 傳回值
+## 返回值
 
-變數值記錄最新的錯誤，如果上次的動作是成功的，這個值就會是 "success"。
+该变量的值是最近发生的错误，如果上一个动作成功了，它可能会是表示“成功”的代码。
 
-## 範例
+## 示例
 
 ```c
 s = socket(PF_INET, SOCK_STREAM, 0);
 if (s == -1) {
-    perror("socket"); // 或者使用 strerror()
+    perror("socket"); // 或使用 strerror()
 }
 
 tryagain:
 if (select(n, &readfds, NULL, NULL) == -1) {
-    // 發生錯誤！！
+    // 发生错误了！！
 
-    // 如果我們只有被中斷，則只需重新啟動 select() call:
-    if (errno == EINTR) goto tryagain;  // AAAA!  goto!!!
+    // 如果只是被中断，就重新启动 select() 调用：
+    if (errno == EINTR) goto tryagain;  // 啊啊啊！goto！！！
 
-    // 否則，就是個嚴重的錯誤：
+    // 否则就是更严重的错误：
     perror("select");
     exit(1);
 }
 ```
 
-## 參考
+## 参考
 
-perror(), strerror()
+[`perror()`](perror-_strerror.md)、[`strerror()`](perror-_strerror.md)

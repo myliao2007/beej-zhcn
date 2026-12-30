@@ -1,56 +1,57 @@
-# inet\_ntoa(), inet\_aton(), inet\_addr
+# 9.13. inet\_ntoa(), inet\_aton(), inet\_addr
 
-將 IP addresses 從句號與數字格式的字串轉換為 struct in\_addr，以及轉換回來
+将 IP 地址从点分数字字符串转换为 `struct in_addr`，以及反向转换
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-// 這些都不建議使用！請使用 inet_pton() 或 inet_ntop() 取代！
+// 这些全部都已弃用！
+// 请改用 inet_pton() 或 inet_ntop()！
 
 char *inet_ntoa(struct in_addr in);
 int inet_aton(const char *cp, struct in_addr *inp);
 in_addr_t inet_addr(const char *cp);
 ```
 
-## 說明
+## 说明
 
-因為這些函式無法處理 IPv6，所以建議不要使用！請使用 inet\_ntop() 或 inet\_pton() 來代替！將它們放上來的理由是因為還是可以在某些程式碼看到它們的蹤跡。
+*这些函数已经弃用，因为它们无法处理 IPv6！请改用 [`inet_ntop()`](inetntop_-_inetpton.md) 或 [`inet_pton()`](inetntop_-_inetpton.md)！之所以将它们放在这里，是因为仍然可以在外面看到它们。*
 
-這裡的函式都是將 struct in\_addr（struct sockaddr\_in 的一部分）轉換為句號與數字組成的字串格式（例如："192.168.5.10"），反之亦然。如果你將一個 IP address 透過命令列或某種方式傳遞，這是將 struct in\_addr 提供給 connect() 最簡單的方式，諸如此類。如果你需要更多權力，可以試試一些 DNS 用途的函式，比如： gethostbyname()，或者試著在你的國家發動政變。
+这些函数都可以将 `struct in_addr`（很可能是你的 `struct sockaddr_in` 的一部分）转换为点分数字格式的字符串（例如“192.168.5.10”），或者反过来。如果你有一个从命令行之类的地方传入的 IP 地址，要取得一个可以用来 `connect()` 之类的 `struct in_addr`，这是最简单的方法。如果你需要更强大的功能，可以试试像 `gethostbyname()` 这样的 DNS 函数，或者在你的国家尝试发动*政变*。
 
-inet\_ntoa() 函式將 network address 由 struct in\_addr 轉換為句號與數字組成的字串格式，依照過去的習慣，"ntoa" 裡的 "n" 表示 network，而 "a" 表示 ASCII（所以這是 "network To ASCII" - "toa" 後綴類似它的好朋友，C 函式庫的 atoi()，這是用來將 ASCII 字串轉換為整數 ）。
+`inet_ntoa()` 函数将 `struct in_addr` 中的网络地址，转换为点分数字格式的字符串。“ntoa”中的“n”代表网络（network），而“a”因为历史的原因代表 ASCII（所以它是“Network To ASCII”。“toa”这个后缀在 C 库中有个类似的朋友，叫做 `atoi()`，它会将 ASCII 字符串转换为整数）。
 
-inet\_aton() 函式則是相反的功能，將句號與數字組成的字串格式轉換到 in\_addr\_t（這你 struct in\_addr 中 s\_addr 欄位的型別）。
+`inet_aton()` 函数则相反，它将点分数字字符串转换为 `in_addr_t`（也就是 `struct in_addr` 中 `s_addr` 字段的类型）。
 
-最後，inet\_addr() 是個舊函式，基本上與 inet\_aton() 是一樣的東西，理論上不宜使用，但是你還是會很常遇到它，而且如果你用了，警察也不會來找你。
+最后，`inet_addr()` 函数是一个比较老的函数，它做的事情基本上与 `inet_aton()` 相同。理论上它已经弃用，不过你会经常看到它，而且就算你使用它，警察也不会来抓你。
 
-## 傳回值
+## 返回值
 
-inet\_aton() 若 address 是合法的，則傳回非零的值，而若位址是非法的，則傳回零。
+如果地址有效，`inet_aton()` 会返回非零；如果地址无效，则返回零。
 
-inet\_ntoa() 在 static 緩衝區中傳回句點與數字格式的字串，每次呼叫這個函式時都會覆蓋緩衝區。
+`inet_ntoa()` 会返回存放在静态缓冲区中的点分数字字符串，每次调用该函数时，它都会被覆盖。
 
-inet\_addr() 以 in\_addr\_t 傳回 address，若發生錯誤時傳回 -1（如果你試著轉換一個合法的 IP address 字串 "255.255.255.255"，也是會有同樣的結果，這就是為什麼 inet\_aton() 比較好了）。
+`inet_addr()` 会以 `in_addr_t` 返回该地址，如果有错误，则返回 `-1`。（如果你试着转换字符串“`255.255.255.255`”，结果也是一样的，而它是一个有效的 IP 地址。这就是为什么 `inet_aton()` 比较好。）
 
-## 範例
+## 示例
 
 ```c
 struct sockaddr_in antelope;
 char *some_addr;
 
-inet_aton("10.0.0.1", &antelope.sin_addr); // 將 IP 存在 antelope
+inet_aton("10.0.0.1", &antelope.sin_addr); // 将 IP 存入 antelope
 
-some_addr = inet_ntoa(antelope.sin_addr); // 傳回 IP
-printf("%s\n", some_addr); // 輸出 "10.0.0.1"
+some_addr = inet_ntoa(antelope.sin_addr); // 返回 IP
+printf("%s\n", some_addr); // 打印出 "10.0.0.1"
 
-// 而這個呼叫與上面的 inet_aton() call 相同:
+// 而这个调用与上面的 inet_aton() 调用相同：
 antelope.sin_addr.s_addr = inet_addr("10.0.0.1");
 ```
 
-## 參見
+## 参考
 
-inet\_ntop(), inet\_pton(), gethostbyname(), gethostbyaddr()
+[`inet_ntop()`](inetntop_-_inetpton.md)、[`inet_pton()`](inetntop_-_inetpton.md)、[`gethostbyname()`](gethostbyname-_gethostbyaddr.md)、[`gethostbyaddr()`](gethostbyname-_gethostbyaddr.md)

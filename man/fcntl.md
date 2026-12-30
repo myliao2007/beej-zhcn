@@ -1,8 +1,8 @@
-# fcntl()
+# 9.11. fcntl()
 
-控制 socket descriptors
+控制 socket 描述符
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/unistd.h>
@@ -11,30 +11,32 @@
 int fcntl(int s, int cmd, long arg);
 ```
 
-## 說明
+## 说明
 
-這個函式通常用來進行檔案鎖定與其它檔案導向的用途，但是它也有幾個與 socket 相關的功能，你之後可能會用的到。
+这个函数通常用来进行文件锁定以及其它与文件有关的事情，不过它也有几个与 socket 有关的功能，你可能偶尔会看到或用到。
 
-參數 s 是 你想要控制的 socket descriptor，而 cmd 應該要設定為 F\_SETFL，至於 arg 可以是下列任一個指令（如我所述，參數比我這邊介紹的還要多，但是我只會探討與 socket 相關的部分）。
+参数 `s` 是你想要操作的 socket 描述符，`cmd` 应该设置为 `F_SETFL`，而 `arg` 可以是下列其中一个命令。（如我所说，`fcntl()` 能做的比我在这里讲的还要多，不过我会尽量只谈 socket。）
 
-* O\_NONBLOCK    將 socket 設定為 non-blocking，細節請參考 blocking 章節。
-* O\_ASYNC     將 socket 設定為非同步 I/O（asynchronous I/O），當 socket 上的資料就緒可收時，會觸發 SIGIO 訊號。這幾乎不會遇到，並且在本書的討論範圍之外，而我認為這只會在某些系統上出現。
+| `cmd`        | 说明                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `O_NONBLOCK` | 将 socket 设置为非阻塞。细节请见[阻塞](../advanced_tech/blockingff08_zu_sai_ff09.md)一节。                                                              |
+| `O_ASYNC`    | 将 socket 设置为进行异步 I/O。当 socket 上有数据可以 `recv()` 时，会触发 `SIGIO` 信号。这很少见，而且超出了本教程的范围。我认为它只在某些系统上可用。 |
 
-## 傳回值
+## 返回值
 
-成功時傳回零，錯誤時傳回 -1（並設定相對應的 errno）
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
-fcntl() system call 依據不同的用法會有不同的傳回值，但是我在這裡不會全部涵蓋，因為有些與 socket 無關，細節請參考 fcntl() 的 man 手冊。
+`fcntl()` 系统调用的不同用法，其实有不同的返回值，不过我没有在这里介绍它们，因为它们与 socket 无关。更多信息请见你本地的 `fcntl()` man 手册。
 
-## 範例
+## 示例
 
 ```c
 int s = socket(PF_INET, SOCK_STREAM, 0);
 
-fcntl(s, F_SETFL, O_NONBLOCK);  // 設定為非阻塞（non-blocking）
-fcntl(s, F_SETFL, O_ASYNC);     // 設定為非同步 I/O
+fcntl(s, F_SETFL, O_NONBLOCK);  // 设置为非阻塞
+fcntl(s, F_SETFL, O_ASYNC);     // 设置为异步 I/O
 ```
 
-## 參考
+## 参考
 
-Blocking, send()
+[阻塞（Blocking）](../advanced_tech/blockingff08_zu_sai_ff09.md)、[`send()`](send-_sendto.md)

@@ -1,8 +1,8 @@
-# socket()
+# 9.23. socket()
 
-配置一個 socket descriptor
+分配一个 socket 描述符
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/types.h>
@@ -11,27 +11,29 @@
 int socket(int domain, int type, int protocol);
 ```
 
-## 說明
+## 说明
 
-傳回一個新的 socket descriptor，這通常是寫 socket 程式用到的第一個呼叫，而你可以將這個 socket descriptor 用在後續的 listen()、bind()、accept() 或各種其它的函式。
+返回一个新的 socket 描述符，你可以用它来做 socket 之类的事情。在编写 socket 程序的庞大过程中，这通常是第一个调用，而你可以将结果用于后续的 `listen()`、`bind()`、`accept()` 或其它各种函数的调用。
 
-一般的用法是從呼叫 getaddrinfo() 取得的參數值，如同下列範例所示，但是若你有意願，你也可以手動填寫。
+在一般的用法中，你会从调用 `getaddrinfo()` 取得这些参数的值，如下面的示例所示。不过如果你真的想要，也可以手动填写它们。
 
-* domain    domain 說明你有興趣的 socket 類型。相信我，這可以是很廣泛的東西，只是因為我們這邊談的是 socket，所以這裡只會用到 IPv4 的 PF\_INET 及 IPv6 的 PF\_INET6。
-* type    還有，type 參數可以是各種東西，不過你大概只會用到可靠 TCP socket 的 SOCK\_STREAM（send(), recv()）或者不可靠快速 UDP socket 之 SOCK\_DGRAM（sendto(), recvfrom()）［另一個有趣的 socket type 是 SOCK\_RAW，這個可以用來手動建構封包表頭，它超酷的！］
-* protocol    最後，protocol 參數指定在特定的 socket type 要用的 protocol（通訊協定），正如我所說的，比如：SOCK\_STREAM 使用 TCP。你很好命，在使用 SOCK\_STREAM 或 SOCK\_DGRAM 時，你可以直接將 protocol 設定為 0，這樣它會自動使用適合的 protocol，要不然你可以用 getprotobyname() 查詢適合的協定編號（protocol number）。
+| 参数         | 说明                                                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain`   | `domain` 描述了你感兴趣的 socket 种类。相信我，它可以是各式各样的东西，不过因为这是一份 socket 教程，所以 IPv4 会是 `PF_INET`，IPv6 会是 `PF_INET6`。                                                                                                          |
+| `type`     | 同样地，`type` 参数可以是很多东西，不过你大概会将它设置为 `SOCK_STREAM`，用于可靠的 TCP sockets（`send()`、`recv()`），或者 `SOCK_DGRAM`，用于不可靠但快速的 UDP sockets（`sendto()`、`recvfrom()`）。（另一个有趣的 socket 类型是 `SOCK_RAW`，可以用来手动打造数据包。它相当酷。）      |
+| `protocol` | 最后，`protocol` 参数说明了要在特定的 socket 类型上使用哪个协议。就像我已经说过的，例如 `SOCK_STREAM` 使用 TCP。幸运的是，在使用 `SOCK_STREAM` 或 `SOCK_DGRAM` 时，你只要将协议设置为 0，它就会自动使用适当的协议。否则，你可以使用 `getprotobyname()` 来查询适当的协议编号。 |
 
-## 傳回值
+## 返回值
 
-傳回之後呼叫要用的新 socket descriptor，錯誤時傳回 -1（並設定相對應的 errno）
+用于后续调用的新 socket 描述符，错误时则返回 `-1`（并设置相应的 `errno`）。
 
-## 範例
+## 示例
 
 ```c
 struct addrinfo hints, *res;
 int sockfd;
 
-// 首先，使用 getaddrinfo() 載入位址結構：
+// 首先，用 getaddrinfo() 填好地址结构体：
 
 memset(&hints, 0, sizeof hints);
 hints.ai_family = AF_UNSPEC;     // AF_INET、AF_INET6 或 AF_UNSPEC
@@ -39,10 +41,10 @@ hints.ai_socktype = SOCK_STREAM; // SOCK_STREAM 或 SOCK_DGRAM
 
 getaddrinfo("www.example.com", "3490", &hints, &res);
 
-// 使用 getaddrinfo() 取得的資訊來建立 socket
+// 使用从 getaddrinfo() 取得的信息创建 socket：
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 ```
 
-## 參考
+## 参考
 
-accept(), bind(), getaddrinfo(), listen()
+[`accept()`](accept.md)、[`bind()`](bind.md)、[`getaddrinfo()`](getaddrinfo-_freeaddrinfo-_gaistrerror.md)、[`listen()`](listen.md)

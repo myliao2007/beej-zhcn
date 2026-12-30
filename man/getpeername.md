@@ -1,8 +1,8 @@
-# getpeername()
+# 9.9. getpeername()
 
-傳回遠端連線的位址資訊
+返回关于连接的远程那边的地址信息
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/socket.h>
@@ -10,26 +10,24 @@
 int getpeername(int s, struct sockaddr *addr, socklen_t *len);
 ```
 
-## 說明
+## 说明
 
-一旦你接受了［accept()］遠端的連線，或者連線到［connect()］一個 server，你現在已經知道對方端點（peer）的資訊了，這個 peer 就是你所連線的電腦，透過一個 IP address 與一個 port 來識別，所以 ...
+一旦你 `accept()` 了一个远程的连接，或者 `connect()` 到一个服务器，你现在就有了所谓的*对端*（peer）。你的对端就是你所连接的电脑，以 IP 地址与端口来识别。所以……
 
-getpeername() 單純傳回一個 struct sockaddr\_in，裡面包含了與你連線的主機資訊。
+`getpeername()` 只会返回一个 `struct sockaddr_in`，里面填入了关于你所连接的机器的信息。
 
-為什麼它稱為 "name" 呢？
+为什么它称为“name”（名称）呢？嗯，有很多不同种类的 sockets，不只是我们在本教程中使用的 Internet Sockets，所以“name”是一个涵盖所有情况的好用通称。不过在我们的例子中，对端的“name”就是它的 IP 地址与端口。
 
-好，有許多不同的 socket 類型，不僅是我們這本書所使用的 Internet Sockets，所以 "name" 是一個好的通用術語，可以涵蓋全部的例子。以我們這個例子而言，peer 的 "name" 就是它的 IP address 與 port。
+虽然这个函数会在 `len` 中返回结果地址的大小，但是你必须预先将 `addr` 的大小填入 `len`。
 
-因為這個函式傳回 len 所指定的 address 大小，所以你必須預先將 addr 的大小存放在 len 裡面。
+## 返回值
 
-## 傳回值
+成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。
 
-成功時傳回零，錯誤時傳回 -1（並設定相對應的 errno）。
-
-## 範例
+## 示例
 
 ```c
-// 假設 s 是已連線的 socket
+// 假设 s 是一个已连接的 socket
 
 socklen_t len;
 struct sockaddr_storage addr;
@@ -39,7 +37,7 @@ int port;
 len = sizeof addr;
 getpeername(s, (struct sockaddr*)&addr, &len);
 
-// 處理 IPv4 與 IPv6：
+// 同时处理 IPv4 与 IPv6：
 if (addr.ss_family == AF_INET) {
     struct sockaddr_in *s = (struct sockaddr_in *)&addr;
     port = ntohs(s->sin_port);
@@ -54,6 +52,6 @@ printf("Peer IP address: %s\n", ipstr);
 printf("Peer port      : %d\n", port);
 ```
 
-## 參考
+## 参考
 
-gethostname(), gethostbyname(), gethostbyaddr()
+[`gethostname()`](gethostname.md)、[`gethostbyname()`](gethostbyname-_gethostbyaddr.md)、[`gethostbyaddr()`](gethostbyname-_gethostbyaddr.md)
