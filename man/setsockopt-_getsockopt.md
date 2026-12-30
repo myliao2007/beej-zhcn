@@ -26,7 +26,7 @@ Sockets 是相当容易配置的野兽。事实上，它们可以配置的东西
 | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `SO_BINDTODEVICE` | 将这个 socket 绑定到像 `eth0` 这样的符号设备名称，而不是使用 `bind()` 将它绑定到 IP 地址。在 Unix 下输入 `ifconfig` 命令，可以看到设备名称。                        |
 | `SO_REUSEADDR`    | 允许其它 sockets `bind()` 到这个端口，除非已经有一个活动中的监听 socket 绑定到该端口。当你的服务器崩溃后，你试着重新启动它时，这可以让你避开那些“Address already in use”错误信息。 |
-| `SO_BROADCAST`    | 允许 UDP datagram（`SOCK_DGRAM`）sockets 传送与接收，发往或来自广播地址的数据包。对 TCP stream sockets 没有任何作用，*完全没有！！*哈哈哈！                    |
+| `SO_BROADCAST`    | 允许 UDP datagram（`SOCK_DGRAM`）sockets 传送与接收，发往或来自广播地址的数据包。对 TCP stream sockets 没有任何作用，*完全没有*！！哈哈哈！                    |
 
 至于 `optval` 参数，它通常是一个指向 `int` 的指针，表示相关的值。对于布尔值，零是假，非零是真。这是绝对的事实，除非在你的系统上不一样。如果没有要传入的参数，`optval` 可以是 `NULL`。
 
