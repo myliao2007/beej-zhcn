@@ -1,6 +1,6 @@
 # 6.2. 简易的 Stream Client
 
-Client 这家伙比 server 简单多了，client 所需要做的就是：连线到你在命令行所指定的主机 3490 port，接着，client 会收到 server 送回的字符串。\
+Client 这家伙比 server 简单多了，client 所需要做的就是：连接到你在命令行所指定的主机 3490 port，接着，client 会收到 server 送回的字符串。\
 \
 Client 的代码 \[21]：\
 \[21] http://beej.us/guide/bgnet/examples/client.c\
@@ -99,4 +99,4 @@ int main(int argc, char *argv[])
 ```
 
 \
-要注意的是，你如果没有在运行 client 以前先启动 server 的话，connect()会返回 ＂Connection refused＂，这很有帮助。
+要注意的是，你如果没有在运行 client 以前先启动 server 的话，connect()会返回 “Connection refused”，这很有帮助。

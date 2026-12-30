@@ -14,7 +14,7 @@ int accept(int s, struct sockaddr *addr, socklen_t *addrlen);
 
 \
 **说明**\
-一旦你完成取得 SOCK\_STREAM socket 并将 socket 设置好可以用来 **listen()** 进来的连接，接着你就能调用 **accept()** 让自己能取得一个新的 socket descriptor，做为後续与新连接 client 的通讯。\
+一旦你完成取得 SOCK\_STREAM socket 并将 socket 设置好可以用来 **listen()** 进来的连接，接着你就能调用 **accept()** 让自己能取得一个新的 socket descriptor，作为后续与新连接 client 的通信。\
 \
 原本用来 listen 的 socket 仍然还是会留着，当有新连接进来时，一样是用 **accept()** call 来接受新的连接。\
 \
@@ -22,13 +22,13 @@ int accept(int s, struct sockaddr *addr, socklen_t *addrlen);
 
 | s       | **listen()** 中的 socket descriptor。                                                           |
 | ------- | -------------------------------------------------------------------------------------------- |
-| addr    | 这里会填入连线到你这里的 client 地址。                                                                      |
-| addrlen | 这里会填入 addr 参数中传回的数据结构大小。如果你确定你知道一定会收到的是 struct sockaddr\_in，你可以放心忽略这个参数，因为这就是你原本传递的 addr 型别。 |
+| addr    | 这里会填入连接到你这里的 client 地址。                                                                      |
+| addrlen | 这里会填入 addr 参数中返回的数据结构大小。如果你确定你知道一定会收到的是 struct sockaddr\_in，你可以放心忽略这个参数，因为这就是你原本传递的 addr 类型。 |
 
 \
-**accept()** 通常会 block（闭锁），而你可以使用 **select()** 事先取得 listen 中的 socket descriptor 状态，检查 socket 是否就绪可读（ready to read）。若为就绪可读，则表示有新的连接正在等待被 **accept()**！另一个方式是将 listen 中的 socket 使用 **fcntl()** 设定 O\_NONBLOCK flag，然後 listen 中的 socket descriptor 就不会造成 block，而是传回 -1，并将 errno 设置为 EWOULDBLOCK。\
+**accept()** 通常会 block（闭锁），而你可以使用 **select()** 事先取得 listen 中的 socket descriptor 状态，检查 socket 是否就绪可读（ready to read）。若为就绪可读，则表示有新的连接正在等待被 **accept()**！另一个方式是将 listen 中的 socket 使用 **fcntl()** 设置 O\_NONBLOCK flag，然后 listen 中的 socket descriptor 就不会造成 block，而是返回 -1，并将 errno 设置为 EWOULDBLOCK。\
 \
-由 **accept()** 传回的 socket descriptor 是如假包换的 socket descriptor，开启并与远端主机连接，如果你要结束与 client 的连接，必须用**close()** 关闭。\
+由 **accept()** 返回的 socket descriptor 是如假包换的 socket descriptor，开启并与远程主机连接，如果你要结束与 client 的连接，必须用**close()** 关闭。\
 \
 **返回值**\
 **accept()** 返回新连接的 socket descriptor，错误时返回 -1，并将 errno 设置适当的值。\
@@ -51,7 +51,7 @@ hints.ai_flags = AI_PASSIVE; // 帮我填好我的 IP
 
 getaddrinfo(NULL, MYPORT, &hints, &res);
 
-// 建立一个 socket丶bind 它，并对它进行 listen：
+// 建立一个 socket、bind 它，并对它进行 listen：
 
 sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 bind(sockfd, res->ai_addr, res->ai_addrlen);

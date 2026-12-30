@@ -1,18 +1,18 @@
-# 7.2. select()－同步 I/O 多工
+# 7.2. select()——同步 I/O 多路复用
 
 这个函数有点奇怪，不过它很好用。看看下面这个情况：如果你是一个 server，而你想要 listen 正在进来的连接，如同不断读取已建立的连接 socket 一样。\
 \
 你说：没问题，只要用 **accept()** 及一对 **recv()** 就好了。\
 \
-慢点，老兄！如果你在 **accept()** call 时发生了 blocking 该怎麽办呢？你要如何同时进行 **recv()** 呢？\
+慢点，老兄！如果你在 **accept()** call 时发生了 blocking 该怎么办呢？你要如何同时进行 **recv()** 呢？\
 \
-＂那就使用 non-blocking socket！＂\
+“那就使用 non-blocking socket！”\
 \
 不行！你不会想成为浪费 CPU 资源的罪人吧。\
 \
-嗯，那有什麽好方法吗？\
+嗯，那有什么好方法吗？\
 \
-**select()** 授予你同时监视多个 sockets 的权力，它会告诉你哪些 sockets 已经有数据可以读取丶哪些 sockets 已经可以写入，如果你真的想知道，还会告诉你哪些 sockets 触发了例外。\
+**select()** 授予你同时监视多个 sockets 的权力，它会告诉你哪些 sockets 已经有数据可以读取、哪些 sockets 已经可以写入，如果你真的想知道，还会告诉你哪些 sockets 触发了例外。\
 \
 即使 **select()** 相当有可移植性，不过却是监视 sockets 最慢的方法。一个比较可行的替代方案是 libevent \[24] 或者其它类似的方法，封装全部的系统相依要素，用以取得 socket 的通知。\
 \
@@ -28,13 +28,13 @@ int select(int numfds, fd_set *readfds, fd_set *writefds,
            fd_set *exceptfds, struct timeval *timeout);
 ```
 
-这个函数以 _readfds_丶_writefds_ 及 _exceptfds_ 监视 file descriptor（文件描述符）的 ＂sets（组）＂。如果你想要知道你是否能读取 standard input（标准输入）及某个 _sockfd_ socket descriptor，只要将 file descriptor 0 与 _sockfd_ 新增到 _readfds_ set 中。_numfds_ 参数应该要设置为 file descriptor 的最高值加 1。在这个例子中，应该要将 _numfds_ 设置为 _sockfd+1_，因为它必定大於 standard input（0）。\
+这个函数以 _readfds_、_writefds_ 及 _exceptfds_ 监视 file descriptor（文件描述符）的 “sets（组）”。如果你想要知道你是否能读取 standard input（标准输入）及某个 _sockfd_ socket descriptor，只要将 file descriptor 0 与 _sockfd_ 新增到 _readfds_ set 中。_numfds_ 参数应该要设置为 file descriptor 的最高值加 1。在这个例子中，应该要将 _numfds_ 设置为 _sockfd+1_，因为它必定大于 standard input（0）。\
 \
-当 **select()** 回传时，_readfds_ 会被修改，用来反映你所设置的 file descriptors 中，哪些已经有数据可以读取，你可以用下列的**FD\_ISSET()** macro（宏）来取得这些可读的 file descriptors。\
+当 **select()** 返回时，_readfds_ 会被修改，用来反映你所设置的 file descriptors 中，哪些已经有数据可以读取，你可以用下列的**FD\_ISSET()** macro（宏）来取得这些可读的 file descriptors。\
 \
 在继续谈下去以前，我想要说说该如何控制这些 sets。\
 \
-每个 sets 的型别都是 fd\_set，下列是用来控制这个型别的 macro：\
+每个 sets 的类型都是 fd\_set，下列是用来控制这个类型的 macro：\
 
 
 ```c
@@ -45,13 +45,13 @@ FD_ZERO(fd_set *set);            将 set 整个清为零。
 ```
 
 \
-最後，这个令人困惑的 struct timeval 是什麽东西呢？\
+最后，这个令人困惑的 struct timeval 是什么东西呢？\
 \
-好，有时你不想要一直花时间在等人家送数据给你，或者明明没什麽事，却每 96 秒就要印出 ＂运行中 ...＂ 到终端（terminal），而这个 time structure 让你可以设置 timeout 的周期。\
+好，有时你不想要一直花时间在等人家送数据给你，或者明明没什么事，却每 96 秒就要印出 “运行中 ...” 到终端（terminal），而这个 time structure 让你可以设置 timeout 的周期。\
 \
-如果时间超过了，而 **select()** 还没有找到任何就绪的 file descriptor 时，它会回传，让你可以继续做其它事情。\
+如果时间超过了，而 **select()** 还没有找到任何就绪的 file descriptor 时，它会返回，让你可以继续做其它事情。\
 \
-struct timeval 的栏位如下：\
+struct timeval 的字段如下：\
 
 
 ```c
@@ -64,9 +64,9 @@ struct timeval {
 \
 只要将 _tv\_sec_ 设置为要等待的秒数，并将 _tv\_usec_ 设置为要等待的微秒数。是的，就是微秒，不是毫秒。一毫秒有 1,000 微秒，而一秒有 1,000 毫秒。所以，一秒就有 1,000,000 微秒。\
 \
-为什麽要用 ＂usec（微秒）＂ 呢？\
+为什么要用 “usec（微秒）” 呢？\
 \
-＂u＂看起来很像我们用来表示 ＂micro（微）＂的希腊字母 μ（Mu）。还有，当函数回传时，会更新 _timeout_，用以表示还剩下多少时间。这个行为取决於你所使用的 Unix 而定。\
+“u”看起来很像我们用来表示 “micro（微）”的希腊字母 μ（Mu）。还有，当函数返回时，会更新 _timeout_，用以表示还剩下多少时间。这个行为取决于你所使用的 Unix 而定。\
 \
 
 
@@ -78,9 +78,9 @@ struct timeval {
 \
 是的，不过别依赖它。无论你将 struct timeval 设置的多小，你可能还要等待一小段 standard Unix timeslice（标准 Unix 时间片段）。\
 \
-另一件有趣的事：如果你将 struct timeval 的栏位设置为 0，select() 会在轮询过 sets 中的每个 file descriptors 之後，就马上 timeout。如果你将 timeout 参数设置为 NULL，它就永远不会 timeout，并且陷入等待，直到至少一个 file descriptor 已经就绪（ready）。如果你不在乎等待时间，就在调用 **select()** 时将 timeout 参数设置为 NULL。\
+另一件有趣的事：如果你将 struct timeval 的字段设置为 0，select() 会在轮询过 sets 中的每个 file descriptors 之后，就马上 timeout。如果你将 timeout 参数设置为 NULL，它就永远不会 timeout，并且陷入等待，直到至少一个 file descriptor 已经就绪（ready）。如果你不在乎等待时间，就在调用 **select()** 时将 timeout 参数设置为 NULL。\
 \
-下列的代码片段 \[25] 等待 2.5 秒後，就会出现 standard input（标准输入）所输入的东西：\
+下列的代码片段 \[25] 等待 2.5 秒后，就会出现 standard input（标准输入）所输入的东西：\
 
 
 ```c
@@ -114,25 +114,25 @@ int main(void)
 }
 ```
 
-如果你用一行缓冲区（buffer）的终端，那麽你从键盘输入数据後应该要尽快按下 Enter，否则程序就会发生 timeout。\
+如果你用一行缓冲区（buffer）的终端，那么你从键盘输入数据后应该要尽快按下 Enter，否则程序就会发生 timeout。\
 \
 你现在可能在想，这个方法用在需要等待数据的 datagram socket 上很好，而且你是对的：应该是不错的方法。\
 \
 有些系统会用这个方式来使用 select()，而有些不行，如果你想要用它，你应该要参考你系统上的 man 使用手册说明看是否会有问题。\
 \
-有些系统会更新 struct timeval 的时间，用来反映 select() 原本还剩下多少时间 timeout；不过有些却不会。如果你想要程序是可移植的，那就不要倚赖这个特性。［如果你需要追踪剩下的时间，可以使用 **gettimeofday()**，我知道这很令人失望，不过事实就是这样。］\
+有些系统会更新 struct timeval 的时间，用来反映 select() 原本还剩下多少时间 timeout；不过有些却不会。如果你想要程序是可移植的，那就不要倚赖这个特性。（如果你需要追踪剩下的时间，可以使用 **gettimeofday()**，我知道这很令人失望，不过事实就是这样。）\
 \
 如果在 read set 中的 socket 关闭连接，会怎样吗？\
 \
-好的，这个例子的 **select()** 回传时，会在 socket descriptor set 中说明这个 socket 是 ＂ready to read（就绪可读）＂的。而当你真的用**recv()** 去读取这个 socket 时，**recv()** 则会回传 0 给你。这样你就能知道是 client 关闭连接了。\
+好的，这个例子的 **select()** 返回时，会在 socket descriptor set 中说明这个 socket 是 “ready to read（就绪可读）”的。而当你真的用**recv()** 去读取这个 socket 时，**recv()** 则会返回 0 给你。这样你就能知道是 client 关闭连接了。\
 \
 再次强调 **select()** 有趣的地方：如果你正在 listen() 一个 socket，你可以将这个 socket 的 file descriptor 放在 _readfds_ set 中，用来检查是不是有新的连接。\
 \
 我的朋友阿，这就是万能 **select()** 函数的速成说明。\
 \
-不过，应观众要求，这里提供个有深度的范例，毫无疑问地，以前的简单范例和这个范例的难易度会有显着差距。不过你可以先看看，然後读後面的解释。\
+不过，应观众要求，这里提供个有深度的示例，毫无疑问地，以前的简单示例和这个示例的难易度会有显著差距。不过你可以先看看，然后读后面的解释。\
 \
-程序 \[26] 的行为是简单的多用户聊天室 server，在一个窗口中运行 server，然後在其它多个窗口使用 **telnet** 连接到 server［＂**telnet hostname 9034**＂］。当你在其中一个 **telnet** session 中输入某些文字时，这些文字应该会在其它每个窗口上出现。\
+程序 \[26] 的行为是简单的多用户聊天室 server，在一个窗口中运行 server，然后在其它多个窗口使用 **telnet** 连接到 server（“**telnet hostname 9034**”）。当你在其中一个 **telnet** session 中输入某些文字时，这些文字应该会在其它每个窗口上出现。\
 
 
 ```c
@@ -173,7 +173,7 @@ int main(void)
   struct sockaddr_storage remoteaddr; // client address
   socklen_t addrlen;
 
-  char buf[256]; // 储存 client 数据的缓冲区
+  char buf[256]; // 存储 client 数据的缓冲区
   int nbytes;
 
   char remoteIP[INET6_ADDRSTRLEN];
@@ -305,7 +305,7 @@ int main(void)
 
 我说过在代码中有两个 file descriptor sets：_master_ 与 _read\_fds_。前面的 _master_ 记录全部现有连接的 socket descriptors，与正在 listen 新连接的 socket descriptor 一样。\
 \
-我用 _master_ 的理由是因为 **select()** 实际上会改变你传送过去的 set，用来反映目前就绪可读（ready for read）的 sockets。因为我必须在在两次的 **select()** calls 期间也能够持续追踪连接，所以我必须将这些数据安全地储存在某个地方。最後，我再将 _master_ 复制到_read\_fds_，并接着调用 **select()**。\
+我用 _master_ 的理由是因为 **select()** 实际上会改变你传送过去的 set，用来反映目前就绪可读（ready for read）的 sockets。因为我必须在在两次的 **select()** calls 期间也能够持续追踪连接，所以我必须将这些数据安全地存储在某个地方。最后，我再将 _master_ 复制到_read\_fds_，并接着调用 **select()**。\
 \
 可是这不就代表每当有新连接时，我就要将它新增到 _master set_ 吗？是的！\
 \

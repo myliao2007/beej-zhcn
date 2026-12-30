@@ -1,8 +1,8 @@
 # 10.2. 网站参考资料
 
-在网路上：
+在网络上：
 
-* BSD Sockets: A Quick And Dirty Primer \[54]［也是 Unix 系统编程资讯！］
+* BSD Sockets: A Quick And Dirty Primer \[54]（也是 Unix 系统编程信息！）
 * The Unix Socket FAQ \[55]
 * Intro to TCP/IP \[56]
 * TCP/IP FAQ \[57]
@@ -26,7 +26,7 @@
 * Transmission Control Protocol (TCP) \[61]
 * User Datagram Protocol (UDP) \[62]
 * Client-Server \[63]
-* Serialization \[64]［封装与解封装数据］
+* Serialization \[64]（封装与解封装数据）
 
 \
 \[59] http://en.wikipedia.org/wiki/Berkeley\_sockets

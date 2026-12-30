@@ -1,6 +1,6 @@
 # 6.1. 简易的 Stream Server
 
-这个 server 所做的事情就是透过 stream connection（串流连接）送出"Hello, World!\n"字符串。你所需要做就是用一个窗口来测试执行 server，并用另一个窗口来 telnet 到 server：\
+这个 server 所做的事情就是通过 stream connection（串流连接）送出"Hello, World!\n"字符串。你所需要做就是用一个窗口来测试执行 server，并用另一个窗口来 telnet 到 server：\
 \
 $ telnet remotehostname 3490\
 \
@@ -26,7 +26,7 @@ Server 的代码如下 \[20]：\
 #include <arpa/inet.h>
 #include <sys/wait.h>
 #include <signal.h>
-#define PORT "3490" // 提供给用戶连接的 port
+#define PORT "3490" // 提供给用户连接的 port
 #define BACKLOG 10 // 有多少个特定的连接队列（pending connections queue）
 
 void sigchld_handler(int s)
@@ -47,7 +47,7 @@ int main(void)
 {
   int sockfd, new_fd; // 在 sock_fd 进行 listen，new_fd 是新的连接
   struct addrinfo hints, *servinfo, *p;
-  struct sockaddr_storage their_addr; // 连接者的地址资料
+  struct sockaddr_storage their_addr; // 连接者的地址数据
   socklen_t sin_size;
   struct sigaction sa;
   int yes=1;
@@ -145,7 +145,7 @@ int main(void)
 \
 趁着你对这个例子还感到很好奇，我为了让句子比较清楚（我个人觉得），所以将代码放在一个大的 main() 函数中，如果你觉得将它分成几个小一点的函数会比较好的话，可以尽管去做。\
 \
-［还有，sigaction() 这个东西对你而言应该是蛮陌生的。没有关系，这个代码是用来清理 zombie processes（僵尸进程），当 parent process 所 fork() 出来的 child process 结束时，且 parent process 没有取得 child process 的离开状态时，就会出现 zombie process。如果你产生了许多 zombies，但却无法清除他们时，你的系统管理员就会开始焦虑不安了］。\
+（还有，sigaction() 这个东西对你而言应该是蛮陌生的。没有关系，这个代码是用来清理 zombie processes（僵尸进程），当 parent process 所 fork() 出来的 child process 结束时，且 parent process 没有取得 child process 的离开状态时，就会出现 zombie process。如果你产生了许多 zombies，但却无法清除他们时，你的系统管理员就会开始焦虑不安了）。\
 \
-你可以利用下一节所列出的 client，来取得 server 的资料。\
+你可以利用下一节所列出的 client，来取得 server 的数据。\
 \[20] http://beej.us/guide/bgnet/examples/server.c

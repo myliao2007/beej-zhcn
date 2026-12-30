@@ -2,7 +2,7 @@
 
 我们已经在讨论 sendto()与 recvfrom()时涵盖了 UDP datagram socket 的基础，所以我会展示一对示范程序：talker.c 与 listener.c。\
 \
-Listener 位於一台设备中，等待进入 port 4950 的数据包。Talker 则从指定的机器传送数据包给这个 port，数据包的内容包含用户从命令行所输入的资料。\
+Listener 位于一台设备中，等待进入 port 4950 的数据包。Talker 则从指定的机器传送数据包给这个 port，数据包的内容包含用户从命令行所输入的数据。\
 \
 这里就是 listener.c 的代码 \[22]：\
 \
@@ -23,7 +23,7 @@ Listener 位於一台设备中，等待进入 port 4950 的数据包。Talker �
 #include <arpa/inet.h>
 #include <netdb.h>
 
-#define MYPORT "4950" // 用戶所要连线的 port
+#define MYPORT "4950" // 用户所要连接的 port
 #define MAXBUFLEN 100
 
 // get sockaddr, IPv4 or IPv6:
@@ -49,7 +49,7 @@ int main(void)
 
   memset(&hints, 0, sizeof hints);
 
-  hints.ai_family = AF_UNSPEC; // 设定 AF_INET 以强制使用 IPv4
+  hints.ai_family = AF_UNSPEC; // 设置 AF_INET 以强制使用 IPv4
   hints.ai_socktype = SOCK_DGRAM;
   hints.ai_flags = AI_PASSIVE; // 使用我的 IP
 
@@ -188,7 +188,7 @@ int main(int argc, char *argv[])
 \
 全部就这些了！在某个机器上运行 listener，接着在另一台机器运行 talker。观察它们的沟通！这真的超有趣。\
 \
-这次你甚至不用运行 server！可以只运行 talker，而它只会很开心的将数据包丢到网路上，如果另一端没有人用 recvfrom()来接收的话，这些数据包就只是消失而已。\
+这次你甚至不用运行 server！可以只运行 talker，而它只会很开心的将数据包丢到网络上，如果另一端没有人用 recvfrom()来接收的话，这些数据包就只是消失而已。\
 \
 要记得：使用 UDP datagram socket 传送的数据是不会使命必达的！\
 \

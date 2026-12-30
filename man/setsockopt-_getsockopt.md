@@ -1,8 +1,8 @@
 # setsockopt(), getsockopt()
 
-為 socket 設定多個選項
+为 socket 设置多个选项
 
-## 函式原型
+## 函数原型
 
 ```c
 #include <sys/types.h>
@@ -14,50 +14,50 @@ int setsockopt(int s, int level, int optname, const void *optval,
                socklen_t optlen);
 ```
 
-## 說明
+## 说明
 
-這裡會講些基礎的 Sockets 設定。
+这里会讲些基础的 Sockets 设置。
 
-很明顯的，這些函式是用來取得 socket 的資訊或設定 socket。在 Linux 系統上，全部的 socket 資訊都在 man 使用手冊第 7 節（輸入 "man 7 socket" 就可以查看這些資訊）。
+很明显的，这些函数是用来取得 socket 的信息或设置 socket。在 Linux 系统上，全部的 socket 信息都在 man 使用手册第 7 节（输入 "man 7 socket" 就可以查看这些信息）。
 
-至於參數，s 是想要設定的 socket， level 應該要設定為 SOL\_SOCKET，然後你可以將 optname 設定為你有興趣的名稱，再來，完整的參數請參考你的 man 使用手冊，這邊只會介紹比較好玩的那一部分：
+至于参数，s 是想要设置的 socket， level 应该要设置为 SOL\_SOCKET，然后你可以将 optname 设置为你有兴趣的名称，再来，完整的参数请参考你的 man 使用手册，这边只会介绍比较好玩的那一部分：
 
-* SO\_BINDTODEVICE    將這個 socket bind 到類似 eth0 名稱的 symbolic device，而不是用 bind() 將 socket bind  到一個 IP address，在 Unix 底下輸入 ifconfig 可以查看網路裝置名稱。
-* SO\_REUSEADDR    除非已經有 listening socket 綁定到這個 port，不然可以允許其它的 sockets bind() 這個 port。這樣可以讓你在 server 當機之後，重新啟動 server 時不會遇到 "Address already in use（位址已經在使用中）" 這個錯誤訊息。
-*   SO\_BROADCAST    讓 UDP datagram (SOCK\_DGRAM) sockets 可以傳送或接收封包到廣播位址（broadcast address）！
+* SO\_BINDTODEVICE    将这个 socket bind 到类似 eth0 名称的 symbolic device，而不是用 bind() 将 socket bind  到一个 IP address，在 Unix 底下输入 ifconfig 可以查看网络装置名称。
+* SO\_REUSEADDR    除非已经有 listening socket 绑定到这个 port，不然可以允许其它的 sockets bind() 这个 port。这样可以让你在 server 当机之后，重新启动 server 时不会遇到 "Address already in use（地址已经在使用中）" 这个错误消息。
+*   SO\_BROADCAST    让 UDP datagram (SOCK\_DGRAM) sockets 可以传送或接收数据包到广播地址（broadcast address）！
 
-    至於 optval 參數，通常是個指向一個 int 型別變數的指標，若是 booleans，零為 false（假），而非零為 true（真）。除非在你的系統不一樣，不然這是不爭的事實。如果沒有參數要傳遞，可以將 optval 設定為 NULL。
+    至于 optval 参数，通常是个指向一个 int 类型变量的指针，若是 booleans，零为 false（假），而非零为 true（真）。除非在你的系统不一样，不然这是不争的事实。如果没有参数要传递，可以将 optval 设置为 NULL。
 
-最後一個 optlen 參數是你用 getsockopt() 取得的，而你必須在 setsockopt() 時指定它，大小可能是 sizeof(int)。
+最后一个 optlen 参数是你用 getsockopt() 取得的，而你必须在 setsockopt() 时指定它，大小可能是 sizeof(int)。
 
-警告：在一些系統上（特別是 Sun 與 Windows），所要設定的選項會是個字元，而不是 int，比如：是一個 '1' 的字元值，而不是 1 的整數值。還有，細節請參考你 man 使用手冊，用 "man setsockopt" 以及 "man 7 socket"！
+警告：在一些系统上（特别是 Sun 与 Windows），所要设置的选项会是个字符，而不是 int，比如：是一个 '1' 的字符值，而不是 1 的整数值。还有，细节请参考你 man 使用手册，用 "man setsockopt" 以及 "man 7 socket"！
 
-## 傳回值
+## 返回值
 
-成功時傳回零，或者錯誤時傳回 -1（並設定相對應的 errno）。
+成功时返回零，或者错误时返回 -1（并设置相对应的 errno）。
 
-## 範例
+## 示例
 
 ```c
 int optval;
 int optlen;
 char *optval2;
 
-// 表示對 socket 設定 SO_REUSEADDR(1) 是 true：
+// 表示对 socket 设置 SO_REUSEADDR(1) 是 true：
 optval = 1;
 setsockopt(s1, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof optval);
 
-// 將 socket 綁定（bind）到一個裝置名稱（可能不是每個系統都有效果）：
+// 将 socket 绑定（bind）到一个装置名称（可能不是每个系统都有效果）：
 optval2 = "eth1"; // 4 bytes long, so 4, below:
 setsockopt(s2, SOL_SOCKET, SO_BINDTODEVICE, optval2, 4);
 
-// 檢測是否有設定 SO_BROADCAST flag：
+// 检测是否有设置 SO_BROADCAST flag：
 getsockopt(s3, SOL_SOCKET, SO_BROADCAST, &optval, &optlen);
 if (optval != 0) {
     print("SO_BROADCAST enabled on s3!\n");
 }
 ```
 
-## 參考
+## 参考
 
 fcntl()

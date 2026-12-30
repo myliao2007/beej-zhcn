@@ -19,9 +19,9 @@ int connect(int sockfd, const struct sockaddr *serv_addr,
 一旦你用 **socket()** call 建立了一个 socket descriptor 之后，你可以使用已知的 **connect()** system call 将这个 socket 联机到远程服务器。你该需做的是将 socket descriptor 与要连接的服务器 address 传递给 connect()（喔，还有 address 的长度，这个通常会传给这类的函数）。
 
 \
-通常这项信息会透过调用 **getaddrinfo()** 取得，但是如果你愿意，你也可以自行填写 struct sockaddr。\
+通常这项信息会通过调用 **getaddrinfo()** 取得，但是如果你愿意，你也可以自行填写 struct sockaddr。\
 \
-若你尚未对这个 socket descriptor 呼叫 **bind()**，则会自动帮你绑定到你的 IP address 与一个随机的 local port（本地端口）。如果你不是服务器，这样还蛮不错的，因为你真的可以不用管理的 local port 是多少了；你只要注意远程的 port，这个可以在 serv\_addr 参数中设置。如果你有需要将 client socket 指定 IP address 与 port，那么你可以选择调用 **bind()** 来处理，不过这种情况是很少见的。
+若你尚未对这个 socket descriptor 调用 **bind()**，则会自动帮你绑定到你的 IP address 与一个随机的 local port（本地口）。如果你不是服务器，这样还蛮不错的，因为你真的可以不用管理的 local port 是多少了；你只要注意远程的 port，这个可以在 serv\_addr 参数中设置。如果你有需要将 client socket 指定 IP address 与 port，那么你可以选择调用 **bind()** 来处理，不过这种情况是很少见的。
 
 \
 一旦 socket 已经用 **connect()** 完成连接，你就可以随意使用这个 socket 来 **send()** 与 **recv()** 数据到你心里想的地方。\
@@ -30,9 +30,9 @@ int connect(int sockfd, const struct sockaddr *serv_addr,
 
 \
 **返回值**\
-成功时返回零，或者发生错误时返回 -1（并设定相对应的 errno）。\
+成功时返回零，或者发生错误时返回 -1（并设置相对应的 errno）。\
 \
-**范例**
+**示例**
 
 ```c
 // 连接到 www.example.com 的 port 80（http）
