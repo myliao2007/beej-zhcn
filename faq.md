@@ -1,92 +1,88 @@
 # 8. 常见的问题
 
-**我可以从哪边取得那些 header 文件呢?**\
-\
-如果你的系统还没有这些文件，你可能就不需要它们。检查你平台的手册。若你在 Windows 上开发，那么你只需要 #include \<winsock.h>。\
-\
-**在 bind() 回报“Address already in use”（地址已经在使用中）时，我该怎么办呢？**\
-\
-你必须使用 setsockopt() 对 listen 的 socket 设置 SO\_REUSEADDR 选项。请参考 bind() 及 select() 章节的示例。\
-\
-**我该如何取得系统上已经开启的 sockets 表呢？**\
-\
-使用 **netstat**。细节请参考 man 手册，不过你应该只要输入下列的命令就能取得一些不错的数据：\
+**我可以从哪里取得那些头文件呢？**
 
+如果你的系统上还没有它们，你可能就不需要它们。请查看你平台的手册。若你在 Windows 上开发，那么你只需要 `#include <winsock.h>`。
+
+**当 `bind()` 回报“Address already in use”（地址已被使用）时，我该怎么办呢？**
+
+你必须在监听的 socket 上，使用 `setsockopt()` 设置 `SO_REUSEADDR` 选项。请参考 [`bind()` 一节](system_call/bind_wo_zai_na_ge_port.md)与 [`select()` 一节](advanced_tech/selectff1a_tong_bu_i__o_duo_gong.md)中的示例。
+
+**我该如何取得系统上已打开的 sockets 列表呢？**
+
+使用 `netstat`。完整的细节请查看 `man` 手册，不过你应该只要输入下列命令，就能得到一些不错的输出：
 
 ```
 $ netstat
 ```
 
-\
-**我该如何检视 routing table（路由表）呢？**\
-\
-使用 **route** 命令（多数的 Linux 系统是在 /sbin 底下），或者 **netstat -r** 命令。\
-\
-**如果我只有一台电脑，我该如何运行 client（客户）与 server（服务器）程序呢？我需要网络来做网络编程吗？**\
-\
-你很幸运，全部的系统都有实现一个 loopback 虚拟网络 “设备”（device），这个设备位于 kernel（内核），并假装是个网卡（这个接口就是 routing table 中所列出的 “lo”）。\
-\
-假装你已经登录一个名为“goat”的系统，在一个窗口运行 client，并在另一个窗口运行 server。\
-\
-或者可以在背景运行 server（“server &”），并在同样的窗口运行 client。\
-\
-loopback 设备的功能是你可以运行 **client goat** 或 **client localhost**（因为“localhost”应该已经定义在你的 /etc/hosts 文件），而你可以让 client 与 server 通信而不需要网络。\
-\
-简而言之，不需要改变任何代码，就可以让程序在无网络的本地系统上运行！好耶！\
-\
-**我该怎么识别对方已经关闭连接呢？**\
-\
-你可以辨别出来，因为 recv() 会返回 0。\
-\
-**我该如何实现一个“ping”工具呢？什么是 ICMP 呢？我可以在哪里找到更多关于 raw socket 与 SOCK\_RAW 的数据呢？**\
-\
-你对 raw socket 的全部疑问都可以在 W. Richard Stevens 的 UNIX Network Programming 书本上找到答案。还有，研究 Stevens 的 UNIX Network Programming 代码的 ping 子目录，可以在线下载 \[37]。\
-\
-**我该如何改变或减少调用 connect() 的 timeout（超时）时间呢？**\
-\
-我不想跟你说一样的答案：“W. Richard Stevens 会告诉你”，我只能建议你阅读 UNIX Network Programming 代码 \[38] 中的 /lib/connect\_nonb.c。\
-\
-主要是你要用 socket() 建立一个 socket descriptor，将它设置为 non-blocking（非阻塞），调用 **connect()**，而如果一切顺利，**connect()**会立马返回 -1，并将 errno 设置为 EINPROGRESS。接着你要调用 **select()** 并设置你想要的 timeout 时间，传递读写组（read and write sets）的 socket descriptor。如果 select() 没有发生 timeout，这表示 connect() call 已经完成。此时，你必须使用 **getsockopt()** 设置 SO\_ERROR 选择项以取得 connect() call 的返回值，在没有错误时，这个值应该是零。\
-\
-最后，在你开始通过 socket 传输数据以前，你可能想要再将它设置回 blocking（阻塞）。\
-\
-要注意的是，这么做的好处是让你的程序在连接（connecting）期间也可以另外做点事情。比如：你可以将 timeout 时间设置为类似 500 毫秒，并在每次 timeout 发生时更新显示器画面，然后再次调用 select()。当你已经调用了 select() 时，并且 timeout 了，像这样重复了 20 次，你就会知道应该放弃这个连接了。\
-\
-如我所述的，请参考 Stevens 的既完美又优秀的代码示例。\
-\
-**我该如何写 Windows 的网络程序呢？**\
-\
-首先，请删除 Windows，并安装 Linux 或 BSD。;-)。不是的，实际上，只要参考前言中的（Windows 程序员要注意的事情）就可以了。\
-\
-**我该如何在 Solaris/SunOS 上编译程序呢？在我尝试编译时，一直遇到错误！**\
-\
-发生 Linker（链接器）错误是因为 Sun 系统在不会自动编入 socket 库。请参考前言中的（Solaris/SunOS 程序员要注意的事情），有如何处理这个问题的示例。\
-\
-**为什么 select() 一直跟 signal 吵架呢？**\
-\
-Signal 试图要让 blocked system call 返回 -1，并将 errno 设置为 EINTR。当你用 **sigaction()** 设置了一个 signal handler（信号处理例程）时，你可以设置 SA\_RESTART flag，这可以在 system call 被中断之后重新打开它。\
-\
-很自然的是这不会每次都管用。\
-\
-我最爱的解法是使用一个 goto，你明白这会让你的教授很愤怒，所以放手去做吧！\
+唯一的诀窍是，要判断哪个 socket 是属于哪个程序的。`:-)`
 
+**我该如何查看路由表（routing table）呢？**
 
-<pre class="language-c"><code class="lang-c">select_restart:
-if ((err = select(fdmax+1, &#x26;readfds, NULL, NULL, NULL)) == -1) {
+运行 `route` 命令（在多数的 Linux 系统中位于 `/sbin`），或者 `netstat -r` 命令，或者 `ip route` 命令。
+
+**如果我只有一台电脑，我该如何运行客户端与服务器程序呢？我不是需要网络才能写网络程序吗？**
+
+你很幸运，几乎所有的机器都实现了一个回环（loopback）网络“设备”，它位于内核中，并假装成一张网卡。（这就是在路由表中列为“`lo`”的接口。）
+
+假设你登录了一台名为“`goat`”的机器，在一个窗口运行客户端，并在另一个窗口运行服务器。或者在后台启动服务器（“`server &`”），然后在同一个窗口运行客户端。回环设备的好处是，你可以用 `client goat` 或 `client localhost`（因为“`localhost`”很可能已经定义在你的 `/etc/hosts` 文件中），这样不需要网络，就能让客户端与服务器对话！
+
+简而言之，不需要修改任何代码，就可以让它在单一一台没有联网的机器上运行！好耶！
+
+**我该怎么知道远程那边已经关闭连接呢？**
+
+你可以知道，因为 `recv()` 会返回 `0`。
+
+**我该如何实现一个“ping”工具呢？什么是 ICMP 呢？我可以在哪里找到更多关于 raw sockets 与 `SOCK_RAW` 的信息呢？**
+
+你对 raw sockets 的所有疑问，都可以在 [W. Richard Stevens 的 UNIX Network Programming 系列书籍](reference/shu_ji.md)中找到答案。还有，请看 Stevens 的 UNIX Network Programming 源代码中的 `ping/` 子目录，[可以在线取得](http://www.unpbook.com/src.html)。
+
+**我该如何改变或缩短调用 `connect()` 的超时时间呢？**
+
+我就不给你跟 W. Richard Stevens 一模一样的答案了，我直接请你去看 [UNIX Network Programming 源代码中的 `lib/connect_nonb.c`](http://www.unpbook.com/src.html)。
+
+重点是，你要用 `socket()` 创建一个 socket 描述符，[将它设置为非阻塞](advanced_tech/blockingff08_zu_sai_ff09.md)，然后调用 `connect()`。如果一切顺利，`connect()` 会立即返回 `-1`，并将 `errno` 设置为 `EINPROGRESS`。接着你用想要的超时时间调用 [`select()`](advanced_tech/selectff1a_tong_bu_i__o_duo_gong.md)，并将该 socket 描述符同时放进读取与写入集合。如果它没有超时，就表示 `connect()` 调用已经完成。此时，你必须使用 `getsockopt()` 加上 `SO_ERROR` 选项，来取得 `connect()` 调用的返回值，如果没有错误，它应该是零。
+
+最后，在你开始通过这个 socket 传输数据以前，你大概会想要将它设回阻塞。
+
+要注意的是，这样做还有个额外的好处，就是让你的程序在连接的期间也可以做其它事情。比如，你可以将超时时间设置得很短，像是 500 毫秒，并在每次超时的时候更新画面上的指示器，然后再次调用 `select()`。当你调用 `select()` 并超时，比方说，20 次之后，你就知道该放弃这个连接了。
+
+如我所说，请查看 Stevens 的源代码，那是个非常优秀的示例。
+
+**我该如何在 Windows 上编译呢？**
+
+首先，删除 Windows，然后安装 Linux 或 BSD。`};-)`。不是啦，其实只要看前言中[关于在 Windows 上编译的章节](introduction/windows_cheng_shi_she_ji_shi_gai_zhu_yi_de_shi.md)就好。
+
+**我该如何在 Solaris/SunOS 上编译呢？我尝试编译时，一直遇到链接器错误！**
+
+发生链接器（linker）错误，是因为 Sun 的机器不会自动编入 socket 库。请看前言中[关于在 Solaris/SunOS 上编译的章节](introduction/solarissunos_cheng_shi_she_ji_shi_gai_zhu_yi_de_shi.md)，里面有如何处理的示例。
+
+**为什么 `select()` 一直因为信号（signal）而中断呢？**
+
+信号往往会让被阻塞的系统调用返回 `-1`，并将 `errno` 设置为 `EINTR`。当你用 `sigaction()` 设置信号处理函数（signal handler）时，你可以设置 `SA_RESTART` 标志，它应该会在系统调用被中断之后重新启动它。
+
+当然，这不是每次都管用。
+
+我最喜欢的解法会用到 `goto` 语句。你知道这会让你的教授非常恼火，所以放手去做吧！
+
+```c
+select_restart:
+if ((err = select(fdmax+1, &readfds, NULL, NULL, NULL)) == -1) {
     if (errno == EINTR) {
-<strong>        // 某个 signal 中断了我们，所以重新启动
-</strong>        goto select_restart;
+        // 某个信号中断了我们，所以重新启动
+        goto select_restart;
     }
-    // 这里处理真正的错误：
+    // 在这里处理真正的错误：
     perror("select");
-}</code></pre>
+}
+```
 
-当然，在这个例子里，你不需使用 goto；你可以用其它的 structures 来控制，但是我认为用 goto 比较干净。\
-\
-**要怎么样我才能实现调用 recv() 的 timeout 呢？**\
-\
-使用 **select()**！它可以让你对正在读取的 socket descriptors 指定 timeout 的参数。或者你可以将整个功能包在一个独立的函数中，类似这样：\
+当然，在这个例子中，你*不需要*使用 `goto`；你可以用其它的结构来控制。但是我认为 `goto` 语句实际上比较简洁。
 
+**我该如何为 `recv()` 的调用实现超时呢？**
+
+使用 [`select()`](advanced_tech/selectff1a_tong_bu_i__o_duo_gong.md)！它可以让你为想要读取的 socket 描述符指定超时参数。或者，你可以将整个功能包在一个函数中，像这样：
 
 ```c
 #include <unistd.h>
@@ -96,104 +92,94 @@ if ((err = select(fdmax+1, &#x26;readfds, NULL, NULL, NULL)) == -1) {
 
 int recvtimeout(int s, char *buf, int len, int timeout)
 {
-  fd_set fds;
-  int n;
-  struct timeval tv;
+    fd_set fds;
+    int n;
+    struct timeval tv;
 
-  // 设置 file descriptor set
-  FD_ZERO(&fds);
-  FD_SET(s, &fds);
+    // 设置文件描述符集合
+    FD_ZERO(&fds);
+    FD_SET(s, &fds);
 
-  // 设置 timeout 的数据结构 struct timeval
-  tv.tv_sec = timeout;
-  tv.tv_usec = 0;
+    // 设置超时用的 struct timeval
+    tv.tv_sec = timeout;
+    tv.tv_usec = 0;
 
-  // 一直等到 timeout 或收到数据
-  n = select(s+1, &fds, NULL, NULL, &tv);
-  if (n == 0) return -2; // timeout!
-  if (n == -1) return -1; // error
+    // 一直等到超时或收到数据
+    n = select(s+1, &fds, NULL, NULL, &tv);
+    if (n == 0) return -2; // 超时！
+    if (n == -1) return -1; // 错误
 
-  // 数据一定有在这里，所以调用一般的 recv()
-  return recv(s, buf, len, 0);
+    // 数据一定在这里了，所以进行一般的 recv()
+    return recv(s, buf, len, 0);
 }
 .
 .
 .
 // 调用 recvtimeout() 的示例：
-n = recvtimeout(s, buf, sizeof buf, 10); // 10 second timeout
+n = recvtimeout(s, buf, sizeof buf, 10); // 10 秒超时
 
 if (n == -1) {
-  // 发生错误
-  perror("recvtimeout");
+    // 发生错误
+    perror("recvtimeout");
 }
 else if (n == -2) {
-  // 发生 timeout
+    // 发生超时
 } else {
-  // 从 buf 收到一些数据
+    // 在 buf 中收到了一些数据
 }
 .
 .
 .
 ```
 
-请注意，**recvtimeout()** 在 timeout 的例子中会返回 -2，那为什么不是返回 0 呢？好的，如果你还记得，在调用 recv() 返回 0 值时所代表的意思是对方已经关闭了连接。所以该返回值已经用过了，而 -1 表示“错误”，所以我选择 -2 作为我的 timeout 表示。\
-\
-**我该如何在将数据送给 socket 以前将数据加密或压缩呢？**\
-\
-一个简单的加密方法是使用 SSL（secure sockets layer），只是这超过本教程的范畴了（细节请参考 OpenSSL project \[39]）。\
-\
-不过假设你想要安插或实现你自己的压缩器（compressor）或加密系统（encryption system），这只不过是将你的数据想成在两个节点间运行连续的步骤，每个步骤以同样的方式改变量据：\
-\
-1\. server 从文件读取数据（或是什么地方）\
-\
-2\. server 加密/压缩数据（你新增这个部分）\
-\
-3\. server 用 send() 送出加密数据\
-\
-而另一边则是：\
-\
-1\. client 用 recv() 接收加密数据\
-\
-2\. client 译码/解压数据（你新增这个部分）\
-\
-3\. client 写数据到文件（或是什么地方）\
-\
-如果你正要压缩与加密，只要记得先压缩。:-)\
-\
-只要 client 适当地还原 server 所做的事情，数据在另一端就会完好如初，不论你在中间增加了多少步骤。\
-\
-所以你用我的代码所需要做的只有：找出读数据与通过网络传送（使用 **send()**）这中间的段落，并在那里加上编码的代码。\
-\
-**我一直看到的 “PF\_INET”是什么呢？他跟 AF\_INET 有关系吗？**\
-\
-是的，有关系，细节请参考 socket() 章节。\
-\
-**我该怎么写一个 server，可以接受来自 client 的 shell 命令并运行命令呢？**\
-\
-为了简化，我们说 client 的连接用 connect()、send() 以及 close()（即为，没有后续的 system calls，client 没有再次连接。）\
-\
-client 的处理过程是：\
-\
-1\. 用 connect() 连接到 server\
-\
-2\. send("/sbin/ls > /tmp/client.out")\
-\
-3\. 用 close() 关闭连接\
-\
-此时，server 正在处理数据并运行命令：\
-\
-1\. accept() client 的连接\
-\
-2\. 使用 recv(str) 接收命令字符串\
-\
-3\. 用 close() 关闭连接\
-\
-4\. 用 system(str) 运行命令\
-\
-注意！server 会运行全部 client 所送的命令，就像是提供了远程的 shell 权限，人们可以连接到你的 server 并用你的帐户做点事情。例如：若 client 送出 “rm -rf \~”会怎么样呢？这会删掉你帐户里全部的数据，就是这样！\
-\
-所以你学聪明了，你会避免 client 使用任何危险的工具，比如 **foobar** 工具：\
+要注意的是，`recvtimeout()` 在超时的情况下会返回 `-2`。为什么不返回 `0` 呢？嗯，如果你还记得，调用 `recv()` 时的返回值 `0`，表示远程那边关闭了连接。所以那个返回值已经有人用了，而 `-1` 表示“错误”，所以我选择 `-2` 作为超时的标记。
 
+**我该如何在通过 socket 送出数据之前，先将它加密或压缩呢？**
+
+一个简单的加密方法是使用 SSL（secure sockets layer），不过这超出了本教程的范围。（更多信息请看 [OpenSSL 项目](https://www.openssl.org/)。）
+
+不过，假设你想要插入或实现你自己的压缩或加密系统，你只需要将你的数据想成是在两端之间，经过一连串的步骤。每个步骤都会以某种方式改变数据。
+
+1. 服务器从文件（或任何地方）读取数据
+2. 服务器加密/压缩数据（你加上这个部分）
+3. 服务器 `send()` 加密后的数据
+
+现在反过来：
+
+1. 客户端 `recv()` 加密后的数据
+2. 客户端解密/解压缩数据（你加上这个部分）
+3. 客户端将数据写入文件（或任何地方）
+
+如果你既要压缩又要加密，只要记得先压缩。`:-)`
+
+只要客户端正确地还原服务器所做的事情，不管你加入了多少中间步骤，数据最后都会完好如初。
+
+所以，如果你要使用我的代码，你只需要找到读取数据与通过网络（使用 `send()`）送出数据之间的地方，然后在那里加上一些进行加密的代码。
+
+**我一直看到的这个“`PF_INET`”是什么呢？它跟 `AF_INET` 有关系吗？**
+
+是的，有关系。细节请看 [`socket()` 一节](system_call/socket.md)。
+
+**我该如何写一个服务器，可以接受来自客户端的 shell 命令并执行它们呢？**
+
+为了简单起见，假设客户端会 `connect()`、`send()`，然后 `close()` 连接（也就是说，如果客户端没有再次连接，就没有后续的系统调用）。
+
+客户端的流程是：
+
+1. `connect()` 到服务器
+2. `send("/sbin/ls > /tmp/client.out")`
+3. `close()` 连接
+
+同时，服务器会处理数据并执行它：
+
+1. `accept()` 来自客户端的连接
+2. `recv(str)` 命令字符串
+3. `close()` 连接
+4. `system(str)` 来运行命令
+
+*当心！*让服务器执行客户端所说的东西，就像是提供了远程的 shell 权限，人们连接到服务器时，可以对你的账号动手脚。例如，在上面的例子中，如果客户端送出“`rm -rf ~`”会怎么样呢？它会删除你账号中的所有东西，就是这样！
+
+所以你学聪明了，你会阻止客户端使用任何命令，只允许几个你知道安全的工具，像是 `foobar`：
 
 ```c
 if (!strncmp(str, "foobar", 6)) {
@@ -202,64 +188,56 @@ if (!strncmp(str, "foobar", 6)) {
 }
 ```
 
-可是你还是不安全，没错：如果 client 输入 “**foobar; rm -rf \~**”呢？\
-\
-最安全的方式是写一个小机制，将命令参数中的非字母数字字符前面放个（“\”）字符（如果适合的话，要包括空白）。\
-\
-如你所见，当 server 开始运行 client 送来的东西时，安全（security）是个问题。\
-\
-**我正在传送大量数据，可是当我 recv() 时，它一次只收到 536 bytes 或 1460 bytes。可是如果我在我本地运行，它就会一次就收到全部的数据，这是怎么回事呢？**\
-\
-你碰到的是 MTU，即 physical medium（物理媒体）能处理的最大尺寸。在本地上，你用的是 loopback 设备，它可以处理 8K 或更多数据也没有问题。但是在 Ethernet（以太网），它只能处理 1500 bytes（有 header），你碰到这个限制。通过 modem 的话，MTU 是 576 bytes（一样，有 header），你遇到比较低的限制。\
-\
-你必须确认有送出全部的数据。（细节请参考 **sendall()** 函数的实务）。一旦你有确认，那么你就需要在循环中调用 recv()，直到收到全部的数据。\
-\
-对于使用多重调用 **recv()** 来接收完整数据包的细节，请参考数据封装之子（Son of Data Encapsulation）一节。\
-\
-**我用的是 Windows 系统，而且我没有 fork() system call 或任何的 struct sigaction 可以用，该怎么办呢？**\
-\
-如果你问的是它们在哪里，它们会在 POSIX 库里，这个会包装在你的编译器中。因为我没有 Windows 系统，所以我真的无法回答你，不过我似乎记得 Microsoft 有一个 POSIX 兼容层，那里会有 **fork()**。（而且甚至会有 sigaction。）\
-\
-在 VC++ 的手册搜寻 “fork” 或 “POSIX”，看它是否能给你什么线索。\
-\
-如果这样一点都没有用，拿掉 fork()/sigaction 这些东西，用 Win32 中等价的函数来替换：**CreateProcess()**。我不知道怎么用**CreateProcess()**，它有多的数不清的参数，不过在 VC++ 的数据中应该可以找到怎么使用它。\
-\
-**我在防火墙（firewall）后面，我该如何让防火墙外面的人知道我的 IP 地址，让他们可以连接到我的电脑呢？**\
-\
-毫无疑问地，防火墙的目的就是要防止防火墙外面的人连到防火墙里面的电脑，所以你让他们进来基本上会被认为是安全漏洞。\
-\
-但也不是说完全不行，有一个方法，你仍然可以通过防火墙频繁的进行 **connect()**，如果防火墙是使用某种伪装（masquerading）或 NAT 或类似的方式。你只要让程序一直在做初始化连接，那么你有机会成功的。\
-\
-如果这样还不是很满意，你可以要求系统管理员在防火墙开一个小洞（hole），让人们可以连进你的电脑。防火墙可以通过 NAT 软件或 proxy（代理）或类似的方法将数据包转送给你。\
-\
-要留意，不要对防火墙中的一个小洞掉以轻心。你必须确保你不会放坏人进来访问内网；如果你是新手，做软件安全的难度是远远超过你的想像。\
-\
-不要让你的系统管理员对我发脾气 ;-)\
-\
-**我该怎么写 packet sniffer 呢？我要怎么将我的 Ethernet interface 设置为 promiscuous mode（混杂模式）呢？**\
-\
-这些事情是在底层运作的，当网卡设置为“promiscuous mode”时，它会转送全部的数据给操作系统，而不只是地址属于这台电脑的数据包而已。（我们这里谈的是 Ethernet 层的地址，而不是 IP 地址，可是因为 ethernet 是在 IP 底层，所以全部的 IP 地址实际上都会转送。细节请参考“底层漫谈与网络理论”一节）。\
-\
-这是 packet sniffer 如何运作的基础，它将网卡设置为 promiscuous mode，接着 OS 会收到经过网线的每个数据，你会有一个可以用来读取数据的某种类型 socket。\
-\
-毫无疑问地，这个问题的答案依平台而异，不过如果你用百度或 Google 搜寻，例如：“windows promiscuous ioctl”，你或许会在某个地方找到，看起来跟 Linux Journal \[40] 中写的一样好的。\
-\
-**我该如何为 TCP 或 UDP socket 设置一个自定义的 timeout 值呢？**\
-\
-这个按照你的系统而定，你可以在网上搜寻 SO\_RCVTIMEO 与 SO\_SNDTIMEO（用在 **setsockopt()**），看看是否你的系统有支持这样的功能。\
-\
-Linux man 手册建议使用 **alarm()** 或 **setitimer()** 作为替代品。\
-\
-**我要如何辨别哪些 ports 可以使用呢？有没有“官方”的 port numbers 呢？**\
-\
-通常这不会有问题，如果你正在写像 web server 这样的程序，那么在你的程序使用 port 80 是个好主意。如果你只是想要写自己的 server，那么随机选择一个 port（不过要大于 1023），然后试试看。\
-\
-如果 port 已经在使用中，你将会在尝试 **bind()** 时遇到“Address already in use”错误。选择另一个 port。（利用 config 配置文件或命令行参数，让你的软件用户能指定 port 也是个不错的想法）。\
-\
-有一个官方的 port nubmer \[41] 表，由 Internet Assigned Numbers Authority（IANA）所维护的。在表中的 ports（超过 1023）并不代表你不能使用，比如，Id 软件的 DOOM 跟 “mdqs” 用一样的 port，不管那是什么，最重要的是_在同一台机器上_没有人用掉你要用的 port。\
-\
-\[37] http://www.unpbook.com/src.html\
-\[38] http://www.unpbook.com/src.html\
-\[39] http://www.openssl.org/\
-\[40] http://interactive.linuxjournal.com/article/4659\
-\[41] http://www.iana.org/assignments/port-numbers
+可是很不幸，你还是不安全：如果客户端输入“`foobar; rm -rf ~`”呢？最安全的做法，是写一个小函数，在命令参数中所有的非字母数字字符（如果适当的话，也包括空格）前面，加上转义字符（“`\`”）。
+
+如你所见，当服务器开始执行客户端送来的东西时，安全性是个相当大的问题。
+
+**我正在传送大量数据，可是当我 `recv()` 时，它一次只收到 536 字节或 1460 字节。可是如果我在本地机器上运行，它就会一次收到所有的数据。这是怎么回事呢？**
+
+你碰到了 MTU，也就是物理介质所能处理的最大尺寸。在本地机器上，你使用的是回环设备，它可以处理 8K 或更多，没有问题。但是在以太网上，它只能处理 1500 字节（包含头部），所以你碰到了这个限制。通过调制解调器（modem）的话，MTU 是 576（同样包含头部），你碰到的限制更低。
+
+首先，你必须确保所有的数据都已送出。（细节请看 [`sendall()`](advanced_tech/bu_wan_zheng_chuan_song_de_hou_xu_chu_li.md) 函数的实现。）确定之后，你需要在循环中调用 `recv()`，直到读取完所有的数据。
+
+关于使用多次 `recv()` 调用来接收完整数据包的细节，请阅读[数据封装之子](advanced_tech/zi_liao_feng_zhuang.md)一节。
+
+**我用的是 Windows，没有 `fork()` 系统调用，也没有任何 `struct sigaction`，该怎么办呢？**
+
+如果它们在任何地方，那就会在 POSIX 库里，它可能附带在你的编译器中。因为我没有 Windows 机器，所以我真的无法告诉你答案，不过我似乎记得微软有一个 POSIX 兼容层，`fork()` 会在那里。（甚至 `sigaction` 可能也在。）
+
+在 VC++ 附带的帮助中搜索“fork”或“POSIX”，看它是否能给你什么线索。
+
+如果这完全行不通，就丢掉 `fork()`/`sigaction` 这些东西，用 Win32 中的等价物来取代：`CreateProcess()`。我不知道如何使用 `CreateProcess()`，它需要无数个参数，不过 VC++ 附带的文档中应该会有说明。
+
+**我在防火墙后面，我该如何让防火墙外面的人知道我的 IP 地址，好让他们可以连接到我的机器呢？**
+
+不幸的是，防火墙的目的就是要防止外面的人连接到防火墙里面的机器，所以允许他们这么做，基本上会被视为安全漏洞。
+
+但这不是说完全没救了。首先，如果防火墙有做某种伪装（masquerading）或 NAT 之类的事情，你通常还是可以 `connect()` 穿过防火墙。只要将你的程序设计成总是由你来发起连接，这样就没问题了。
+
+如果这样还不满意，你可以请你的系统管理员在防火墙上开个洞，好让人们可以连接到你。防火墙可以通过它的 NAT 软件，或通过代理（proxy）之类的东西，将连接转发给你。
+
+要知道，防火墙上的洞不可掉以轻心。你必须确保不会让坏人访问内部网络；如果你是新手，要让软件安全，比你想象中困难得多。
+
+不要让你的系统管理员生我的气。`;-)`
+
+**我该如何写一个数据包嗅探器（packet sniffer）呢？我该如何将我的以太网接口设为混杂模式（promiscuous mode）呢？**
+
+给不清楚的人说明一下，当网卡处于“混杂模式”时，它会将*所有的*数据包转送给操作系统，而不只是那些发给这台机器的数据包。（我们这里谈的是以太网层的地址，而不是 IP 地址，不过因为以太网比 IP 更底层，所以实际上所有的 IP 地址也都会被转送。更多信息请看[底层漫谈与网络理论](whatissocket/di_ceng_man_tan_yu_wang_lu_li_lun.md)一节。）
+
+这就是数据包嗅探器运作的基础。它将接口设为混杂模式，然后操作系统就会收到经过网线的每一个数据包。你会有某种类型的 socket，可以从中读取这些数据。
+
+不幸的是，这个问题的答案因平台而异，不过如果你用 Google 搜索，例如“windows promiscuous ioctl”，你大概会找到一些东西。至于 Linux，也有一个[看起来很有用的 Stack Overflow 讨论](https://stackoverflow.com/questions/21323023/)。
+
+**我该如何为 TCP 或 UDP socket 设置自定义的超时值呢？**
+
+这取决于你的系统。你可以在网上搜索 `SO_RCVTIMEO` 与 `SO_SNDTIMEO`（与 `setsockopt()` 一起使用），看看你的系统是否支持这样的功能。
+
+Linux 的 man 手册建议使用 `alarm()` 或 `setitimer()` 作为替代。
+
+**我该如何知道有哪些端口可以使用呢？有没有“官方的”端口号列表呢？**
+
+通常这不是问题。如果你正在写，比方说，一个网页服务器，那么让你的软件使用众所周知的端口 80 是个好主意。如果你只是要写自己专用的服务器，那么随机选择一个端口（不过要大于 1023），然后试试看。
+
+如果端口已经在使用中，当你尝试 `bind()` 时会得到“Address already in use”错误。那就选择另一个端口。（让你软件的用户可以通过配置文件或命令行参数来指定其它的端口，是个好主意。）
+
+有一个由互联网号码分配局（IANA，Internet Assigned Numbers Authority）维护的[官方端口号列表](https://www.iana.org/assignments/port-numbers)。某个端口（大于 1023）在该列表中，并不代表你不能使用它。例如，Id Software 的 DOOM 使用的端口，跟“mdqs”一样，不管那是什么东西。重要的是，当你想要使用该端口时，*在同一台机器上*没有别人正在使用它。
