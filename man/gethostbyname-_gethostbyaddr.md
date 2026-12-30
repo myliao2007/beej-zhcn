@@ -14,7 +14,7 @@ struct hostent *gethostbyaddr(const char *addr, int len, int type);
 
 ## 说明
 
-*请注意：这两个函数已被 `getaddrinfo()` 与 `getnameinfo()` 取代！*特别是 `gethostbyname()` 无法很好地用于 IPv6。
+*请注意：这两个函数已被 `getaddrinfo()` 与 `getnameinfo()` 取代*！特别是 `gethostbyname()` 无法很好地用于 IPv6。
 
 这些函数可以在主机名与 IP 地址之间来回对应。例如，如果你有“www.example.com”，你可以使用 `gethostbyname()` 取得它的 IP 地址，并将它存入 `struct in_addr`。
 
