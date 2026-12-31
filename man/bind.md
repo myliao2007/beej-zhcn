@@ -23,6 +23,8 @@ int bind(int sockfd, struct sockaddr *my_addr, socklen_t addrlen);
 
 最后，`addrlen` 参数应该设置为 `sizeof my_addr`。
 
+译注：这里的 `my_addr` 是指地址结构体本身（例如 `struct sockaddr_in`），不是函数原型中的那个指针。如果使用 `getaddrinfo()`，直接传入结果中的 `ai_addrlen` 就好。
+
 ## 返回值
 
 成功时返回零，错误时返回 `-1`（并设置相应的 `errno`）。

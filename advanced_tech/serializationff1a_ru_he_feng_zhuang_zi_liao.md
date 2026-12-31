@@ -115,6 +115,8 @@ int main(void)
 不过万一你的系统不是 IEEE-754，[这里有一些将 `float` 与 `double` 编码为 IEEE-754 格式的代码](https://beej.us/guide/bgnet/source/examples/ieee754.c)。（大部分啦，它不会编码 NaN 或无穷大，不过可以修改成能够做到。）
 
 ```c
+#include <stdint.h>
+
 #define pack754_32(f) (pack754((f), 32, 8))
 #define pack754_64(f) (pack754((f), 64, 11))
 #define unpack754_32(i) (unpack754((i), 32, 8))
@@ -247,6 +249,9 @@ double after  : 3.14159265358979311600
 #include <ctype.h>
 #include <stdarg.h>
 #include <string.h>
+
+#define pack754_16(f) (pack754((f), 16, 5))
+#define unpack754_16(i) (unpack754((i), 16, 5))
 
 /*
 ** packi16() -- 将 16 位的 int 存入 char 缓冲区（类似 htons()）
@@ -653,44 +658,33 @@ void unpack(unsigned char *buf, char *format, ...)
 
 ```c
 #include <stdio.h>
-#include <stdint.h>
-#include <inttypes.h>
-
-// 如果你有 C23 编译器
-#if __STDC_VERSION__ >= 202311L
-#include <stdfloat.h>
-#else
-// 否则就自己定义。
-// 不同架构会有所不同！不过你的大概是：
-typedef float float32_t;
-typedef double float64_t;
-#endif
 
 int main(void)
 {
-    uint8_t buf[1024];
-    int8_t magic;
-    int16_t monkeycount;
-    int32_t altitude;
-    float32_t absurdityfactor;
+    unsigned char buf[1024];
+    signed char magic;
+    int monkeycount;
+    long int altitude;
+    float absurdityfactor;
     char *s = "Great unmitigated Zot!  You've found the Runestaff!";
     char s2[96];
-    int16_t packetsize, ps2;
+    unsigned int packetsize;
+    int ps2;
 
-    packetsize = pack(buf, "chhlsf", (int8_t)'B', (int16_t)0,
-            (int16_t)37, (int32_t)-5, s, (float32_t)-3490.6677);
+    packetsize = pack(buf, "chhlsf", 'B', 0, 37, -5L, s, -3490.6677);
     packi16(buf+1, packetsize); // 存入数据包大小，当作好玩
 
-    printf("packet is %" PRId32 " bytes\n", packetsize);
+    printf("packet is %u bytes\n", packetsize);
 
     unpack(buf, "chhl96sf", &magic, &ps2, &monkeycount, &altitude,
             s2, &absurdityfactor);
 
-    printf("'%c' %" PRId32" %" PRId16 " %" PRId32
-            " \"%s\" %f\n", magic, ps2, monkeycount,
+    printf("'%c' %d %d %ld \"%s\" %f\n", magic, ps2, monkeycount,
             altitude, s2, absurdityfactor);
 }
 ```
+
+译注：原文这个示例传给 `unpack()` 的变量类型，与 `unpack()` 实际写入的类型不同（例如把 `int16_t` 的地址当成 `int*` 使用），会写到变量以外的内存，所以这里改成一致的类型。另外也补上了原文漏印的 `pack754_16()`、`unpack754_16()` 两个宏与 `<stdint.h>`，并拿掉 `<stdfloat.h>`，因为 C 语言标准中没有这个头文件。
 
 不管你是自己写代码，还是使用别人的，拥有一套通用的数据打包函数都是个好主意，这样可以控制 bug 的数量，而不用每次都手动打包每一个位。
 

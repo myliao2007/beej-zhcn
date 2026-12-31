@@ -33,6 +33,8 @@ ssize_t sendto(int s, const void *buf, size_t len,
 
 此外，如果 socket 已被任一方关闭，调用 `send()` 的进程会收到 `SIGPIPE` 信号。（除非 `send()` 是用 `MSG_NOSIGNAL` 标志调用的。）
 
+译注：如果是你自己先用 `close()` 关闭了这个 socket 描述符，再调用 `send()` 会得到 `EBADF` 错误，而不是 `SIGPIPE`；用 `shutdown()` 关闭送出方向之后再调用 `send()`，才会收到 `SIGPIPE`。
+
 ## 示例
 
 ```c
